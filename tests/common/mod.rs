@@ -62,6 +62,21 @@ pub(crate) fn mount_verdict_api_denying<'a>(server: &'a MockServer, purl: &str) 
     flagged
 }
 
+/// Mount a Verdict API that allows every package, and return the mock that
+/// answers the lookups of `purl` alone, to count them.
+pub(crate) fn mount_verdict_api_counting<'a>(server: &'a MockServer, purl: &str) -> Mock<'a> {
+    let counted_body = json!({ "purl": purl }).to_string();
+    let counted = server.mock(|when, then| {
+        verdict_lookup(when).json_body_includes(&counted_body);
+        answer_verdict(then, &VerdictBehavior::Allow);
+    });
+    server.mock(|when, then| {
+        verdict_lookup(when).json_body_excludes(&counted_body);
+        answer_verdict(then, &VerdictBehavior::Allow);
+    });
+    counted
+}
+
 fn verdict_lookup(when: When) -> When {
     when.method(Method::POST)
         .path("/supplychain/package-decisions")

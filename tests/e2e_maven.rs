@@ -15,8 +15,9 @@ use std::process::Command;
 use httpmock::MockServer;
 
 use common::{
-    IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api, run_cscf_with_env,
-    skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,
+    IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api,
+    mount_verdict_api_counting, run_cscf_with_env, skip_or_fail_missing_tool,
+    skip_or_fail_unreachable_registry,
 };
 
 const ARTIFACT: &str = "org.apache.commons:commons-text:1.12.0";
@@ -99,6 +100,31 @@ fn mvn_resolve_without_java_home_is_verified_and_succeeds() {
     assert!(
         stderr.contains(ARTIFACT_PURL),
         "cscf should report verifying commons-text by pURL.\nstderr:\n{stderr}"
+    );
+}
+
+#[test]
+fn mvn_resolve_looks_each_artifact_up_once() {
+    if !maven_available("maven one lookup per artifact e2e") {
+        return;
+    }
+
+    // Maven fetches commons-text's .pom and then its .jar; both name one pURL.
+    let server = MockServer::start();
+    let artifact_lookups = mount_verdict_api_counting(&server, ARTIFACT_PURL);
+    let home = IsolatedHome::new("mvn-one-lookup");
+
+    let output = resolve_artifact(&server, &home, &[]);
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success() && resolved_jar(home.path()).exists(),
+        "cscf mvn should resolve commons-text on a clean verdict.\nstderr:\n{stderr}"
+    );
+    assert_eq!(
+        artifact_lookups.calls(),
+        1,
+        "commons-text should be looked up once.\nstderr:\n{stderr}"
     );
 }
 
