@@ -59,6 +59,10 @@ impl PackageManager for Maven {
                 let settings = workspace.write_file(SETTINGS_FILE, settings_xml(proxy_address))?;
                 launch.add_adapter_argument("-gs");
                 launch.add_adapter_argument(path_to_env_value(&settings));
+                // -gs replaces the installation's conf/settings.xml. Finding and
+                // merging that file differs across mvn, mvnw and Homebrew's wrapper,
+                // and across settings versions, so cscf says so instead.
+                warn!("{INSTALLATION_SETTINGS_WARNING}");
 
                 // Maven gives a user-settings proxy precedence over the global one
                 // supplied above, so an active <proxy> in ~/.m2/settings.xml routes
@@ -106,6 +110,10 @@ impl PackageManager for Maven {
 }
 
 const SETTINGS_FILE: &str = "settings.xml";
+
+const INSTALLATION_SETTINGS_WARNING: &str = "Maven's installation settings (conf/settings.xml) \
+     don't apply during a cscf run; put mirrors, servers and other settings in \
+     ~/.m2/settings.xml";
 
 const TRUSTSTORE_FILE: &str = "truststore.p12";
 

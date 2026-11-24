@@ -100,6 +100,10 @@ fn mvn_resolve_without_java_home_is_verified_and_succeeds() {
         stderr.contains(ARTIFACT_PURL),
         "cscf should report verifying commons-text by pURL.\nstderr:\n{stderr}"
     );
+    assert!(
+        stderr.contains("Maven's installation settings (conf/settings.xml) don't apply"),
+        "cscf should warn that the installation's settings don't apply.\nstderr:\n{stderr}"
+    );
 }
 
 #[test]
