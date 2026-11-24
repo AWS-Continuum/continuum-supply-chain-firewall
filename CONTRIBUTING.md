@@ -88,15 +88,15 @@ targets build with the host's Cargo.
 $ scripts/build.sh x86_64-unknown-linux-musl
 ```
 
-`scripts/package-deb.sh`, `package-rpm.sh`, `package-npm.sh`,
-`package-wheel.sh`, and `package-gem.sh` turn `dist/` into packages in Docker.
-`package-pkg.sh` needs macOS. `scripts/test-linux-packages.sh` installs the
-Linux packages in each supported distro's container and skips any package type
-missing from the directory. `scripts/test-gems.sh` does the same for gems.
+`scripts/package-npm.sh`, `package-wheel.sh`, and `package-gem.sh` turn
+`dist/` into packages in Docker. `package-pkg.sh` needs macOS.
+`scripts/test-linux-packages.sh` installs the npm package and the wheels in
+each supported distro's container; `PACKAGE_KINDS` picks which of them to
+test. `scripts/test-gems.sh` does the same for gems.
 
 ```console
-$ scripts/package-deb.sh dist dist/packages
-$ scripts/test-linux-packages.sh dist/packages
+$ scripts/package-npm.sh dist dist/packages
+$ PACKAGE_KINDS=npm scripts/test-linux-packages.sh dist/packages
 ```
 
 ## Code of Conduct

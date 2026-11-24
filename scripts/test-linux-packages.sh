@@ -12,8 +12,8 @@
 # must be built for that platform. Installs run for both platforms, or only
 # for the one given. Each package must also ship the repo's LICENSE and
 # NOTICE, and each one with the executable must ship the repo's
-# THIRD-PARTY-LICENSES. The RPM, npm and wheel metadata must name the
-# Cargo.toml license. Needs Docker.
+# THIRD-PARTY-LICENSES. The npm and wheel metadata must name the Cargo.toml
+# license. Needs Docker.
 
 set -uo pipefail
 # PACKAGE_KINDS names the package types this run must find, so each workflow
@@ -35,7 +35,6 @@ case "${2:-}" in
 esac
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$REPO_DIR/Cargo.toml" | head -n 1)"
-LINUX_VERSION="${VERSION/-/\~}"
 LICENSE_ID="$(sed -n 's/^license = "\(.*\)"$/\1/p' "$REPO_DIR/Cargo.toml" | head -n 1)"
 sha256() {
   (sha256sum "$1" 2>/dev/null || shasum -a 256 "$1") | cut -d ' ' -f 1
@@ -78,7 +77,7 @@ package() {
   compgen -G "$PACKAGES/$1" | head -n 1
 }
 
-KINDS="${PACKAGE_KINDS:-rpm deb npm wheel}"
+KINDS="${PACKAGE_KINDS:-npm wheel}"
 # Usage: expect <kind> <package file>
 # Succeeds when the kind is wanted and found. Fails the run when it is wanted
 # and missing, and skips it when it is not wanted.
@@ -109,27 +108,7 @@ done < <(
 )
 
 echo "== metadata"
-for image in "$AMAZON_LINUX" "$DEBIAN" "$PYTHON_MUSL"; do
-  "$REPO_DIR/scripts/docker-pull.sh" "$image"
-done
-while read -r file version arch; do
-  check "$file version" "$version" "$LINUX_VERSION"
-  case "$file" in
-    *"$arch"*) echo "PASS $file architecture: $arch" ;;
-    *) check "$file architecture" "$arch" "the one in the file name" ;;
-  esac
-done < <(
-  docker run --rm --pull never -v "$PACKAGES:$PACKAGES:ro" "$AMAZON_LINUX" sh -c '
-    for f in "$@"; do
-      info="$(rpm -qip "$f")"
-      echo "${f##*/} $(echo "$info" | sed -n "s/^Version *: //p") $(echo "$info" | sed -n "s/^Architecture *: //p")"
-    done' sh "$PACKAGES"/*.rpm
-  docker run --rm --pull never -v "$PACKAGES:$PACKAGES:ro" "$DEBIAN" sh -c '
-    for f in "$@"; do
-      info="$(dpkg-deb -I "$f")"
-      echo "${f##*/} $(echo "$info" | sed -n "s/^ Version: //p") $(echo "$info" | sed -n "s/^ Architecture: //p")"
-    done' sh "$PACKAGES"/*.deb
-)
+"$REPO_DIR/scripts/docker-pull.sh" "$PYTHON_MUSL"
 while read -r file version platforms; do
   check "$file version" "$version" "$VERSION"
   echo "INFO $file executables: $platforms"
@@ -163,48 +142,17 @@ for path in sys.argv[1:]:
 ' "$PACKAGES"/*.whl
 )
 
-# Each line: <file> TAB <license in the metadata, or - for the DEB, whose
-# control file has no license field> TAB <SHA-256 of the LICENSE it ships>
-# TAB <SHA-256 of its THIRD-PARTY-LICENSES> TAB <SHA-256 of its NOTICE>.
+# Each line: <file> TAB <license in the metadata> TAB <SHA-256 of the LICENSE
+# it ships> TAB <SHA-256 of its THIRD-PARTY-LICENSES> TAB <SHA-256 of its NOTICE>.
 echo "== license"
 CHECKED=0
 while IFS=$'\t' read -r file license sum third notice; do
   CHECKED=$((CHECKED + 1))
-  [ "$license" = - ] || check "$file license" "$license" "$LICENSE_ID"
+  check "$file license" "$license" "$LICENSE_ID"
   ships "$file" LICENSE "$sum" "$LICENSE_SHA256"
   [ "$third" = - ] || ships "$file" THIRD-PARTY-LICENSES "$third" "$THIRD_PARTY_SHA256"
   ships "$file" NOTICE "$notice" "$NOTICE_SHA256"
 done < <(
-  docker run --rm --pull never -v "$PACKAGES:$PACKAGES:ro" "$AMAZON_LINUX" python3 -c '
-import hashlib, io, subprocess, sys, tarfile
-for path in sys.argv[1:]:
-    license = subprocess.run(["rpm", "-qp", "--qf", "%{LICENSE}", path],
-                             capture_output=True, text=True).stdout.strip() or "none"
-    with open(path, "rb") as rpm:
-        archive = subprocess.run(["rpm2archive", "-"], stdin=rpm, capture_output=True).stdout
-    digests = []
-    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
-        for name in ("LICENSE", "THIRD-PARTY-LICENSES", "NOTICE"):
-            try:
-                data = tar.extractfile("./opt/aws/continuum/share/doc/continuum-supply-chain-firewall/" + name).read()
-                digests.append(hashlib.sha256(data).hexdigest())
-            except KeyError:
-                digests.append("missing")
-    print(path.rsplit("/", 1)[-1], license, *digests, sep="\t")
-' "$PACKAGES"/*.rpm
-  # shellcheck disable=SC2016 # expanded in the container
-  docker run --rm --pull never -v "$PACKAGES:$PACKAGES:ro" "$DEBIAN" sh -c '
-    for f in "$@"; do
-      printf "%s\t-" "${f##*/}"
-      for name in LICENSE THIRD-PARTY-LICENSES NOTICE; do
-        if dpkg-deb --fsys-tarfile "$f" | tar -xOf - "./opt/aws/continuum/share/doc/continuum-supply-chain-firewall/$name" >/tmp/file 2>/dev/null; then
-          printf "\t%s" "$(sha256sum </tmp/file | cut -d " " -f 1)"
-        else
-          printf "\tmissing"
-        fi
-      done
-      printf "\n"
-    done' sh "$PACKAGES"/*.deb
   docker run --rm --pull never -v "$PACKAGES:$PACKAGES:ro" "$PYTHON_MUSL" python3 -c '
 import hashlib, json, sys, tarfile, zipfile
 NAMES = ("LICENSE", "THIRD-PARTY-LICENSES", "NOTICE")
@@ -230,8 +178,8 @@ for path in sys.argv[1:]:
           digest(files.get(NAMES[2])), sep="\t")
 ' "$PACKAGES"/*.tgz "$PACKAGES"/*.whl
 )
-check "packages with a license check" "$CHECKED" "$( (compgen -G "$PACKAGES/*.rpm"
-  compgen -G "$PACKAGES/*.deb"; compgen -G "$PACKAGES/*.tgz"; compgen -G "$PACKAGES/*.whl") | wc -l | tr -d ' ')"
+check "packages with a license check" "$CHECKED" "$( (compgen -G "$PACKAGES/*.tgz"
+  compgen -G "$PACKAGES/*.whl") | wc -l | tr -d ' ')"
 
 # Runs in each install container with the install command as $1. Prints the
 # distro, the ELF machine byte of the installed executable, and its version.
@@ -272,22 +220,10 @@ install_test() {
 APT_NPM="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq npm"
 for platform in "${PLATFORMS[@]}"; do
   case "$platform" in
-    linux/amd64) arch=x86_64 deb=amd64 ;;
-    linux/arm64) arch=aarch64 deb=arm64 ;;
+    linux/amd64) arch=x86_64 ;;
+    linux/arm64) arch=aarch64 ;;
   esac
   echo "== install on $platform"
-  rpm="$(package "continuum-supply-chain-firewall-*.$arch.rpm")"
-  if expect rpm "$rpm"; then
-    for image in "$AMAZON_LINUX" "$SLES"; do
-      install_test rpm "$platform" "$image" "rpm -i $rpm"
-    done
-  fi
-  deb="$(package "continuum-supply-chain-firewall_*_$deb.deb")"
-  if expect deb "$deb"; then
-    for image in "$DEBIAN" "$UBUNTU"; do
-      install_test deb "$platform" "$image" "dpkg -i $deb"
-    done
-  fi
   npm_package="$(package "*continuum-supply-chain-firewall-$VERSION.tgz")"
   if expect npm "$npm_package"; then
     npm_install="npm install -g --no-audit --no-fund $npm_package"
