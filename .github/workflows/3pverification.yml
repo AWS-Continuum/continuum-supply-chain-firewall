@@ -1,0 +1,171 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: 3pverification
+
+# Builds every release target from crates that cscf itself checked: a cscf
+# built without protection vendors the dependencies through the decision
+# service, then each target builds offline from that vendored set.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: 3pverification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bootstrap:
+    name: bootstrap cscf
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Build
+        run: scripts/build.sh x86_64-unknown-linux-musl
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: cscf-bootstrap
+          path: dist/cscf-x86_64-unknown-linux-musl/cscf
+          if-no-files-found: error
+
+  vendor:
+    name: vendor crates through cscf
+    needs: bootstrap
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_ENDPOINT_URL_CONTINUUM: ${{ vars.VERIFICATION_ENDPOINT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download cscf
+        uses: actions/download-artifact@v8
+        with:
+          name: cscf-bootstrap
+          path: ${{ runner.temp }}/cscf
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.VERIFICATION_ROLE_ARN }}
+          aws-region: us-east-1
+          audience: sts.amazon.com
+
+      # A non-production endpoint's certificate can chain to a CA that runners
+      # don't trust. Only cscf's decision service client reads SSL_CERT_FILE.
+      - name: Trust the decision service CA
+        if: vars.VERIFICATION_CA_CERT != ''
+        env:
+          VERIFICATION_CA_CERT: ${{ vars.VERIFICATION_CA_CERT }}
+        run: |
+          printf '%s\n' "$VERIFICATION_CA_CERT" >"$RUNNER_TEMP/verification-ca.pem"
+          echo "VERIFICATION_CA_FILE=$RUNNER_TEMP/verification-ca.pem" >>"$GITHUB_ENV"
+
+      # cscf exits non-zero when a crate is blocked or gets no verdict, which
+      # fails the job before anything is built.
+      - name: Vendor
+        run: |
+          chmod +x "$RUNNER_TEMP/cscf/cscf"
+          # An empty Cargo home, so every crate is downloaded through cscf.
+          export CARGO_HOME="$RUNNER_TEMP/cargo-home"
+          if [ -n "${VERIFICATION_CA_FILE:-}" ]; then
+            export SSL_CERT_FILE="$VERIFICATION_CA_FILE"
+          fi
+          "$RUNNER_TEMP/cscf/cscf" --debug cargo vendor --locked vendored >/dev/null
+          echo "Vendored $(find vendored -mindepth 1 -maxdepth 1 -type d | wc -l) crates through cscf" >>"$GITHUB_STEP_SUMMARY"
+          tar -czf vendored.tgz vendored
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: vendored-crates
+          path: vendored.tgz
+          if-no-files-found: error
+
+  build:
+    name: ${{ matrix.target }}
+    needs: vendor
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+          - target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Download vendored crates
+        uses: actions/download-artifact@v8
+        with:
+          name: vendored-crates
+
+      - name: Unpack vendored crates
+        run: tar -xzf vendored.tgz
+
+      # Linux targets build in the rust:alpine container.
+      - name: Install Rust
+        if: runner.os != 'Linux'
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update --target ${{ matrix.target }}
+          rustup default stable
+
+      - name: Build
+        run: scripts/build.sh ${{ matrix.target }} vendored
+
+      - name: Print version
+        run: dist/cscf-${{ matrix.target }}/cscf --version
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: cscf-3pverification-${{ matrix.target }}
+          path: dist/cscf-${{ matrix.target }}/
+          if-no-files-found: error

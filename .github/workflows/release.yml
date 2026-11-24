@@ -1,0 +1,32 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  package:
+    needs: build
+    uses: ./.github/workflows/package.yml
+
+  npm:
+    needs: build
+    uses: ./.github/workflows/npm.yml
+
+  wheel:
+    needs: build
+    uses: ./.github/workflows/wheel.yml
+
+  gem:
+    needs: build
+    uses: ./.github/workflows/gem.yml

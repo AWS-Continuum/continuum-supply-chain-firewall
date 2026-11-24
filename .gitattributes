@@ -1,0 +1,12 @@
+# Git on Windows checks out text files with CRLF by default, and bash cannot
+# run a script with CRLF line endings.
+*.sh text eol=lf
+
+# scripts/check-licenses.py compares these files byte for byte.
+docs/licenses/3rd-party-licenses.csv -text
+docs/licenses/GAPS.txt text eol=lf
+THIRD-PARTY-LICENSES text eol=lf
+
+# The package tests check that each package ships these byte for byte.
+LICENSE text eol=lf
+NOTICE text eol=lf

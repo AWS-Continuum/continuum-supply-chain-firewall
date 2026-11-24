@@ -1,0 +1,46 @@
+# nfpm config for scripts/package-deb.sh and scripts/package-rpm.sh, which set
+# the variables. nfpm converts a Cargo pre-release (1.2.3-rc.1) to each format's
+# rules (1.2.3~rc.1) and the arch (amd64, arm64) to each format's name.
+name: ${PACKAGE_NAME}
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+maintainer: AWS Continuum <aws-continuum-open-source@amazon.com>
+description: ${PACKAGE_DESCRIPTION}
+homepage: https://github.com/AWS-Continuum/continuum-supply-chain-firewall
+# nfpm doesn't expand variables here. scripts/test-linux-packages.sh checks
+# that the RPM's license matches Cargo.toml.
+license: Apache-2.0
+contents:
+  # Owned, so that removing the RPM removes them too.
+  - dst: /opt/aws/continuum
+    type: dir
+  - dst: /opt/aws/continuum/bin
+    type: dir
+  - dst: /opt/aws/continuum/share
+    type: dir
+  - dst: /opt/aws/continuum/share/doc
+    type: dir
+  - dst: /opt/aws/continuum/share/doc/continuum-supply-chain-firewall
+    type: dir
+  - src: ${BINARY}
+    dst: /opt/aws/continuum/bin/cscf
+    expand: true
+    file_info:
+      mode: 0755
+  - src: LICENSE
+    dst: /opt/aws/continuum/share/doc/continuum-supply-chain-firewall/LICENSE
+    file_info:
+      mode: 0644
+  - src: NOTICE
+    dst: /opt/aws/continuum/share/doc/continuum-supply-chain-firewall/NOTICE
+    file_info:
+      mode: 0644
+  - src: THIRD-PARTY-LICENSES
+    dst: /opt/aws/continuum/share/doc/continuum-supply-chain-firewall/THIRD-PARTY-LICENSES
+    file_info:
+      mode: 0644
+  - src: /opt/aws/continuum/bin/cscf
+    dst: /usr/bin/cscf
+    type: symlink

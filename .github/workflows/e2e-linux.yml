@@ -1,0 +1,98 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: e2e-linux
+
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**", LICENSE, NOTICE, THIRD-PARTY-LICENSES]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**", LICENSE, NOTICE, THIRD-PARTY-LICENSES]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: e2e-linux-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: build e2e on ${{ matrix.runner }}
+    # A pull request from this repository already ran on push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Build
+        run: scripts/test-e2e-linux.sh build ${{ matrix.platform }} "$RUNNER_TEMP/e2e.tar"
+
+      # A tarball keeps the executable bits, which a zipped artifact drops.
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-${{ matrix.runner }}
+          path: ${{ runner.temp }}/e2e.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  test:
+    name: e2e ${{ matrix.distro }} on ${{ matrix.runner }}
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+        distro: [amazonlinux, debian, ubuntu, sles, alpine]
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Download
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-${{ matrix.runner }}
+          path: ${{ runner.temp }}
+
+      - name: Test
+        run: scripts/test-e2e-linux.sh test ${{ matrix.platform }} "$RUNNER_TEMP/e2e.tar" ${{ matrix.distro }}

@@ -1,0 +1,143 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: package
+
+on:
+  workflow_call:
+    inputs:
+      build-run-id:
+        description: Run of build.yml to package. Empty means this run.
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      build-run-id:
+        description: Run of build.yml to package
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  package:
+    name: ${{ matrix.package }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: deb
+            runner: ubuntu-latest
+            executables: cscf-*-linux-musl
+          - package: rpm
+            runner: ubuntu-latest
+            executables: cscf-*-linux-musl
+          - package: pkg
+            runner: macos-latest
+            executables: cscf-*-apple-darwin
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      # Without a token, download-artifact reads this run's artifacts.
+      - name: Download executables
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ matrix.executables }}
+          path: dist
+          run-id: ${{ inputs.build-run-id || github.run_id }}
+          github-token: ${{ inputs.build-run-id && github.token || '' }}
+
+      - name: Package
+        run: scripts/package-${{ matrix.package }}.sh dist dist/packages
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.package }}
+          path: dist/packages/
+          if-no-files-found: error
+
+  test:
+    name: test on ${{ matrix.runner }}
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: packages-*
+          path: packages
+          merge-multiple: true
+
+      - name: Test
+        run: scripts/test-host-packages.sh packages
+        env:
+          PACKAGE_KINDS: pkg
+
+  test-linux:
+    name: test on ${{ matrix.runner }}
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: packages-*
+          path: packages
+          merge-multiple: true
+
+      - name: Test
+        run: scripts/test-linux-packages.sh packages ${{ matrix.platform }}
+        env:
+          PACKAGE_KINDS: rpm deb

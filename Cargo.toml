@@ -1,0 +1,78 @@
+[package]
+name = "continuum-supply-chain-firewall"
+version = "0.2.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+description = "Continuum For Software Supply Chain blocks malicious packages at install time."
+authors = ["AWS Continuum <aws-continuum-open-source@amazon.com>"]
+homepage = "https://github.com/AWS-Continuum/continuum-supply-chain-firewall"
+repository = "https://github.com/AWS-Continuum/continuum-supply-chain-firewall"
+
+# The product is invoked as `cscf <package-manager> <args...>`, so the
+# shipped binary is named `cscf` rather than after the crate.
+[[bin]]
+name = "cscf"
+path = "src/main.rs"
+
+[lints.rust]
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unsafe_code = "deny"
+
+[lints.clippy]
+let_underscore_future = "deny"
+await_holding_invalid_type = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+
+[dependencies]
+# Generated Continuum Supply Chain Decision API client (smithy-rs codegen),
+# vendored. Backs the install-time verdict. Its default `rustls` feature only
+# compiles in the legacy hyper 0.14 client, which BehaviorVersion::latest()
+# doesn't select.
+continuum-supply-chain-decision-client = { path = "vendor/continuum-supply-chain-decision-client", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-config = "1"
+aws-credential-types = "1"
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio", "http1", "server", "client-legacy"] }
+http-body-util = "0.1"
+# rustls-tls trusts only the roots built into webpki-roots; native roots add the
+# system's store (or SSL_CERT_FILE and SSL_CERT_DIR instead, when set), where a
+# TLS-inspecting network or a private registry puts its CA.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "stream"] }
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls-pki-types = "1"
+rustls-pemfile = "2"
+futures-util = { version = "0.3", default-features = false }
+which = "8"
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "time",
+    "macros",
+    "sync",
+    "process",
+    "signal",
+] }
+aws-types = "1"
+tempfile = "3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+p12-keystore = "0.3"
+
+# Forwards SIGTERM to the package manager; std can only send SIGKILL.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process"] }
+
+[dev-dependencies]
+aws-smithy-http-client = { version = "1", features = ["rustls-aws-lc"] }
+aws-smithy-runtime-api = { version = "1", features = ["client"] }
+httpmock = "0.8"
+serde_json = "1"
+x509-parser = "0.18"

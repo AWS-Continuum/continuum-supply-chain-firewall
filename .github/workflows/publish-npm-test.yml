@@ -1,0 +1,58 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: publish-npm-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-run-id:
+        description: Run of release.yml or npm.yml to publish the npm package from
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download npm package
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: packages
+          run-id: ${{ inputs.release-run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.NPM_TEST_PUBLISH_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Log in to CodeArtifact
+        run: |
+          aws codeartifact login --tool npm --domain continuum-test \
+            --repository npm-publish-test --namespace aws-continuum
+
+      # CodeArtifact won't take a version twice. npm 11 and later refuse a
+      # prerelease without --tag, and latest lets npm install without a
+      # version find it.
+      - name: Publish
+        working-directory: packages
+        run: |
+          sha256sum -c ./*.tgz.sha256
+          tar -xzf ./*.tgz
+          cd package
+          version="$(npm pkg get version | tr -d '"')-prerelease.$GITHUB_RUN_NUMBER"
+          npm pkg set version="$version"
+          npm publish --tag latest
+          echo "Published $(npm pkg get name | tr -d '"')@$version" >>"$GITHUB_STEP_SUMMARY"

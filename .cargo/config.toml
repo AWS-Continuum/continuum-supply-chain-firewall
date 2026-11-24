@@ -1,0 +1,22 @@
+# Shared, committed Cargo configuration for the crate.
+#
+# Windows: statically link the MSVC C runtime (UCRT + vcruntime) into the
+# executable so the shipped cscf.exe does not depend on the Visual C++
+# Redistributable being installed on the target machine. Without this, a stock
+# Windows host that lacks the VC++ runtime fails to start the binary with a
+# missing-DLL error — the Windows analogue of the glibc-too-old problem we hit on
+# Linux.
+#
+# IMPORTANT: this is scoped to the msvc TARGET on purpose. Do NOT set
+# `+crt-static` via a global RUSTFLAGS env var: that also applies to proc-macro
+# crates, which the compiler must build as dynamic libraries and load at build
+# time, and forcing them static breaks the build with
+#   "cannot produce proc-macro ... target does not support these crate types"
+# (the same failure mode that bit the musl build). A per-target rustflags entry
+# applies only when compiling the final binary for that target and leaves host
+# proc-macro builds alone.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

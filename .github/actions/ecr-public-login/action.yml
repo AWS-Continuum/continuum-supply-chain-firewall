@@ -1,0 +1,35 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: Log in to ECR Public
+description: Logs Docker in to public.ecr.aws on Linux runners, so image pulls draw on the role's account instead of the runner IP's anonymous quota.
+
+inputs:
+  role-to-assume:
+    description: Role allowed ecr-public:GetAuthorizationToken and sts:GetServiceBearerToken. Empty skips the login.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Fork pull requests get no OIDC token, so they pull anonymously.
+    - name: Configure AWS credentials
+      id: credentials
+      if: inputs.role-to-assume != '' && runner.os == 'Linux' && !github.event.pull_request.head.repo.fork
+      uses: aws-actions/configure-aws-credentials@v6
+      with:
+        role-to-assume: ${{ inputs.role-to-assume }}
+        aws-region: us-east-1
+        output-credentials: true
+        output-env-credentials: false
+
+    - name: Log in
+      if: steps.credentials.outcome == 'success'
+      uses: aws-actions/amazon-ecr-login@v2
+      with:
+        registry-type: public
+      env:
+        AWS_REGION: us-east-1
+        AWS_ACCESS_KEY_ID: ${{ steps.credentials.outputs.aws-access-key-id }}
+        AWS_SECRET_ACCESS_KEY: ${{ steps.credentials.outputs.aws-secret-access-key }}
+        AWS_SESSION_TOKEN: ${{ steps.credentials.outputs.aws-session-token }}

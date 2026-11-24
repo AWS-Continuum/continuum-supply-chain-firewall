@@ -1,0 +1,38 @@
+# Cargo build products.
+/target
+
+# Release executables from scripts/build.sh.
+/dist
+
+# Crates from `cargo vendor`, for scripts/build.sh <target> <vendored-dir>.
+/vendored
+
+# Local workspace or operating-system artifacts.
+/build
+.attach_*
+
+# Test-harness output (platform-test-matrix.sh / musl-container-matrix.sh) and
+# stray packed source snapshots — generated artifacts, never committed.
+/test-matrix-out
+*.tgz
+
+# Keep local Cargo configuration out of the repository except deliberate shared
+# project configuration.
+.cargo/*
+!.cargo/config.toml
+
+# Vendored/nested crate build artifacts
+**/target/
+
+# Gradle output if someone builds codegen/ directly instead of running
+# scripts/generate-decision-client.sh.
+/codegen/build/
+/codegen/.gradle/
+
+# Node dependency trees and vendored native binaries under packaging/integration
+# helpers — build outputs, never committed to this crate.
+**/node_modules/
+/npm/vendor/
+
+# Don't check in the local rustup toolchain override.
+/rust-toolchain.toml

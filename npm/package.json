@@ -1,0 +1,30 @@
+{
+  "name": "@aws-continuum/continuum-supply-chain-firewall",
+  "bin": {
+    "cscf": "bin/cscf.js"
+  },
+  "files": [
+    "bin/cscf.js",
+    "vendor",
+    "NOTICE",
+    "THIRD-PARTY-LICENSES"
+  ],
+  "os": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "AWS Continuum <aws-continuum-open-source@amazon.com>",
+  "homepage": "https://github.com/AWS-Continuum/continuum-supply-chain-firewall",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AWS-Continuum/continuum-supply-chain-firewall.git"
+  }
+}

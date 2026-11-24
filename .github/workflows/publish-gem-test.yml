@@ -1,0 +1,83 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: publish-gem-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-run-id:
+        description: Run of release.yml or build.yml to publish the gems from
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The gems are rebuilt from the run's executables with a .dev version,
+      # so the packaging scripts must come from the commit that run built.
+      - name: Find the run's commit
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.release-run-id }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)" >>"$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.run.outputs.sha }}
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Download executables
+        uses: actions/download-artifact@v8
+        with:
+          pattern: cscf-*
+          path: dist
+          run-id: ${{ inputs.release-run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Package
+        env:
+          GEM_DEV_NUMBER: ${{ github.run_number }}
+        run: scripts/package-gem.sh dist dist/packages
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.GEM_TEST_PUBLISH_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      # CodeArtifact's Ruby repositories take a bearer token as the gem API key.
+      - name: Publish
+        run: |
+          token="$(aws codeartifact get-authorization-token --domain continuum-test \
+            --query authorizationToken --output text)"
+          echo "::add-mask::$token"
+          RUBYGEMS_HOST="$(aws codeartifact get-repository-endpoint --domain continuum-test \
+            --repository rubygems-publish-test --format ruby --query repositoryEndpoint --output text)"
+          export RUBYGEMS_HOST="${RUBYGEMS_HOST%/}"
+          mkdir -p ~/.gem
+          printf ':codeartifact_api_key: Bearer %s\n' "$token" >~/.gem/credentials
+          chmod 600 ~/.gem/credentials
+          for gem in dist/packages/*.gem; do
+            gem push --key codeartifact_api_key "$gem"
+          done
+          gems=(dist/packages/*.gem)
+          echo "Published $(basename "${gems[0]}")" >>"$GITHUB_STEP_SUMMARY"
