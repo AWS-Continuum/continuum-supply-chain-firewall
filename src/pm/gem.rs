@@ -3,9 +3,11 @@
 
 //! RubyGems (`gem`) adapter: TLS interception for `.gem` downloads.
 
+use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io::Read;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use crate::cli::PkgRequest;
 use crate::pm::{
@@ -74,7 +76,32 @@ impl PackageManager for Gem {
     }
 
     fn recognize_artifact(&self, request_path: &str) -> Option<Purl> {
-        let (name, version) = gem_download(request_path)?;
+        INDEXED_NAMES.recognize(request_path)
+    }
+}
+
+/// The gem names this run looked up in the registry's compact index.
+static INDEXED_NAMES: IndexedNames = IndexedNames::new();
+
+/// Gem names from compact index requests (`/info/<name>`). RubyGems 3.3 and
+/// later request each gem's exact name there before downloading it, so a
+/// download is split at the name rather than guessed from its file name.
+/// Older RubyGems, such as macOS's built-in Ruby, never request it.
+struct IndexedNames(Mutex<BTreeSet<String>>);
+
+impl IndexedNames {
+    const fn new() -> Self {
+        Self(Mutex::new(BTreeSet::new()))
+    }
+
+    /// Keep the name of a compact index request, or return a download's pURL.
+    fn recognize(&self, request_path: &str) -> Option<Purl> {
+        let mut names = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(name) = info_request(request_path) {
+            names.insert(name.to_string());
+            return None;
+        }
+        let (name, version) = gem_download(request_path, &names)?;
         Some(Purl::from_raw(format!("pkg:gem/{name}@{version}")))
     }
 }
@@ -138,8 +165,13 @@ fn gemrc_list(existing: Option<OsString>, gemrc: &Path) -> String {
 /// Downloads are served at `/gems/<file>.gem` (`/downloads/` redirects there);
 /// the file is `<name>-<version>[-<platform>].gem`. The optional platform is a
 /// pURL qualifier, not identity, so it is dropped — as npm and pip drop theirs.
+/// The name is the longest of `indexed_names` the file name starts with, and
+/// the file name alone decides when none fits.
 /// See <https://github.com/package-url/purl-spec/blob/main/docs/types/definitions/gem-definition.md>.
-fn gem_download(request_path: &str) -> Option<(&str, &str)> {
+fn gem_download<'a>(
+    request_path: &'a str,
+    indexed_names: &BTreeSet<String>,
+) -> Option<(&'a str, &'a str)> {
     let path = request_path
         .split(['#', '?'])
         .next()
@@ -152,7 +184,38 @@ fn gem_download(request_path: &str) -> Option<(&str, &str)> {
         return None;
     }
     let stem = file.strip_suffix(".gem")?;
-    name_and_version(stem)
+    split_at_indexed_name(stem, indexed_names).or_else(|| name_and_version(stem))
+}
+
+/// The gem name in a compact index request, `/info/<name>`.
+fn info_request(request_path: &str) -> Option<&str> {
+    let path = request_path
+        .split(['#', '?'])
+        .next()
+        .unwrap_or(request_path);
+    let mut reversed = path.rsplit('/');
+    let name = reversed.next()?;
+    (reversed.next() == Some("info") && !name.is_empty()).then_some(name)
+}
+
+/// Split `<name>-<version>[-<platform>]` at the longest of `indexed_names` that
+/// leaves a version and a platform after it. Requiring the platform keeps a
+/// shorter indexed name, such as `http` for `http-2-next-1.0.3.gem`, from
+/// splitting another gem's file.
+fn split_at_indexed_name<'a>(
+    stem: &'a str,
+    indexed_names: &BTreeSet<String>,
+) -> Option<(&'a str, &'a str)> {
+    indexed_names
+        .iter()
+        .filter_map(|name| {
+            let rest = stem.strip_prefix(name.as_str())?.strip_prefix('-')?;
+            let tokens: Vec<&str> = rest.split('-').collect();
+            let (version, platform) = tokens.split_first()?;
+            (is_version_token(version) && is_platform(platform))
+                .then_some((&stem[..name.len()], *version))
+        })
+        .max_by_key(|(name, _)| name.len())
 }
 
 /// Split `<name>-<version>[-<platform>]` into name and version. The version is
@@ -558,6 +621,73 @@ mod tests {
                 .unwrap()
                 .as_str(),
             "pkg:gem/http-2-next@1.0.3"
+        );
+    }
+
+    #[test]
+    fn takes_the_name_from_its_compact_index_request() {
+        // The file name alone splits this one at its first version-shaped segment.
+        let names = IndexedNames::new();
+        assert!(names.recognize("/info/foo-1-linux").is_none());
+        for (path, purl) in [
+            ("/gems/foo-1-linux-1.0.0.gem", "pkg:gem/foo-1-linux@1.0.0"),
+            (
+                "/gems/foo-1-linux-1.0.0-x86_64-linux.gem",
+                "pkg:gem/foo-1-linux@1.0.0",
+            ),
+        ] {
+            assert_eq!(names.recognize(path).unwrap().as_str(), purl, "{path}");
+        }
+    }
+
+    #[test]
+    fn takes_the_longest_name_requested() {
+        let names = IndexedNames::new();
+        for name in ["http", "http-2-next", "foo", "foo-1-linux"] {
+            assert!(names.recognize(&format!("/info/{name}")).is_none());
+        }
+        for (path, purl) in [
+            (
+                "/gems/http-2-next-1.0.3-java.gem",
+                "pkg:gem/http-2-next@1.0.3",
+            ),
+            ("/gems/foo-1-linux-1.0.0.gem", "pkg:gem/foo-1-linux@1.0.0"),
+            ("/gems/foo-2.0.0.gem", "pkg:gem/foo@2.0.0"),
+        ] {
+            assert_eq!(names.recognize(path).unwrap().as_str(), purl, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_download_before_its_compact_index_request_is_split_by_its_file_name() {
+        let names = IndexedNames::new();
+        assert_eq!(
+            names
+                .recognize("/gems/foo-1-linux-1.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/foo@1"
+        );
+        assert!(names.recognize("/info/foo-1-linux").is_none());
+        assert_eq!(
+            names
+                .recognize("/gems/foo-1-linux-1.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/foo-1-linux@1.0.0"
+        );
+    }
+
+    #[test]
+    fn the_adapter_keeps_compact_index_names_for_later_downloads() {
+        // The adapter keeps its names for the whole process, so no other test
+        // may request this one.
+        assert!(Gem.recognize_artifact("/info/cscf-test-9-java").is_none());
+        assert_eq!(
+            Gem.recognize_artifact("/gems/cscf-test-9-java-2.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/cscf-test-9-java@2.0.0"
         );
     }
 
