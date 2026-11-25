@@ -184,8 +184,8 @@ throttled lookup up to five times, so an install can pause while it waits.
 Packages already in a local cache do not pass through `cscf`. They are not
 verified.
 
-npm and pip dependencies installed from a Git repository are not verified. Their
-registry dependencies are.
+npm, pip and Cargo dependencies installed from a Git repository are not verified.
+Their registry dependencies are.
 
 `cscf` gives Maven its proxy through Maven's global settings file, which
 replaces the Maven installation's `conf/settings.xml` for the run. Mirrors,
