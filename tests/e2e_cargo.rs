@@ -157,7 +157,7 @@ fn cargo_fetch_of_a_flagged_crate_downloads_nothing() {
 }
 
 impl CargoProject {
-    /// Run `cargo fetch` with `extra_env`, for a run cscf stops before Cargo starts.
+    /// Run `cargo fetch` with `CARGO_HOME` set to the project's Cargo home, plus `extra_env`.
     fn fetch_with(&self, server: &MockServer, extra_env: &[(&str, &str)]) -> Output {
         let mut env = vec![("CARGO_HOME", utf8(&self.cargo_home))];
         env.extend_from_slice(extra_env);
@@ -227,5 +227,76 @@ fn a_proxy_in_gits_global_configuration_stops_the_run_before_cargo_starts() {
         &output,
         &project.home,
         "http.proxy in git's global configuration",
+    );
+}
+
+/// A git dependency over HTTPS, pinned to cfg-if's 1.0.0 tag, which needs no
+/// crates.io dependency. With `net.git-fetch-with-cli`, as users with SSH keys
+/// or Git credential helpers set, Cargo clones it with the git CLI.
+const GIT_DEPENDENCY_MANIFEST: &str = r#"[package]
+name = "cscf-e2e"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+cfg-if = { git = "https://github.com/rust-lang/cfg-if", tag = "1.0.0" }
+"#;
+
+/// Fetch the git dependency with the git CLI and `extra_env`, and check that it lands.
+fn assert_git_dependency_fetches(label: &str, project_label: &str, extra_env: &[(&str, &str)]) {
+    if find_tool("git").is_none() && skip_or_fail_missing_tool("git", label)
+        || skip_or_fail_unreachable_registry(Registry::GitHub, label)
+    {
+        return;
+    }
+
+    let server = MockServer::start();
+    mount_verdict_api(&server, VerdictBehavior::Allow);
+    let project = CargoProject::new(project_label);
+    std::fs::write(&project.manifest, GIT_DEPENDENCY_MANIFEST).expect("write Cargo.toml");
+    let path = path_with_test_toolchain_first();
+    let mut env = vec![
+        ("PATH", path.as_str()),
+        ("CARGO_NET_GIT_FETCH_WITH_CLI", "true"),
+        ("GIT_SSH_COMMAND", "false"),
+        ("GIT_TERMINAL_PROMPT", "0"),
+    ];
+    env.extend_from_slice(extra_env);
+
+    let output = project.fetch_with(&server, &env);
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "git should clone the dependency through cscf over HTTPS.\nstderr:\n{stderr}"
+    );
+    let cloned = std::fs::read_dir(project.cargo_home.join("git").join("db"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|entry| entry.file_name().to_string_lossy().starts_with("cfg-if-"));
+    assert!(
+        cloned,
+        "cfg-if should be in Cargo's git database.\nstderr:\n{stderr}"
+    );
+}
+
+#[test]
+fn cargo_fetch_of_a_git_dependency_with_the_git_cli_succeeds() {
+    assert_git_dependency_fetches("cargo git cli e2e", "cargo-git-cli", &[]);
+}
+
+#[test]
+fn cargo_fetch_of_a_git_dependency_keeps_inherited_git_config_entries() {
+    assert_git_dependency_fetches(
+        "cargo git cli inherited config e2e",
+        "cargo-git-cli-config",
+        &[
+            ("GIT_CONFIG_COUNT", "1"),
+            ("GIT_CONFIG_KEY_0", "advice.detachedHead"),
+            ("GIT_CONFIG_VALUE_0", "false"),
+        ],
     );
 }

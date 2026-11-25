@@ -6,7 +6,8 @@
 use crate::cli::PkgRequest;
 use crate::pm::{
     EnvVar, InterceptionKind, InterceptionMode, LaunchWorkspace, PackageManager, PreparationError,
-    PreparedLaunch, env_var, path_to_env_value, proxy_url, standard_proxy_environment, tool_output,
+    PreparedLaunch, env_var, git_tls_environment, path_to_env_value, proxy_url,
+    standard_proxy_environment, tool_output,
 };
 use crate::purl::Purl;
 
@@ -48,7 +49,12 @@ impl PackageManager for Cargo {
                 proxy_address,
                 ca_certificate_path,
             }) => {
-                launch.environment = tls_environment(proxy_address, ca_certificate_path);
+                let git_config_count = std::env::var("GIT_CONFIG_COUNT").ok();
+                launch.environment = tls_environment(
+                    proxy_address,
+                    ca_certificate_path,
+                    git_config_count.as_deref(),
+                );
                 Ok(launch)
             }
             Some(InterceptionMode::RegistryProxy { .. }) => {
@@ -133,16 +139,13 @@ fn is_set(value: &str) -> bool {
     !matches!(value.trim(), "" | "\"\"" | "''")
 }
 
-/// Build Cargo's child-only TLS configuration.
-///
-/// `CARGO_HTTP_PROXY` overrides Cargo's own `http.proxy` configuration.
-/// `standard_proxy_environment` also clears the inherited `NO_PROXY` spellings
-/// so no generic exclusion routes Cargo HTTP traffic around cscf. With
-/// every supported Cargo registry request forced through the local interceptor,
-/// Cargo needs to trust only the cscf CA for this initial crates.io TLS
-/// scope. Git, custom-registry, and other direct paths are deliberately outside
-/// this adapter's supported scope.
-fn tls_environment(proxy_address: &str, ca_certificate_path: &std::path::Path) -> Vec<EnvVar> {
+/// Build Cargo's child-only configuration: route it through the interceptor and
+/// trust only the cscf CA, in Cargo and in the git it runs for git dependencies.
+fn tls_environment(
+    proxy_address: &str,
+    ca_certificate_path: &std::path::Path,
+    inherited_git_config_count: Option<&str>,
+) -> Vec<EnvVar> {
     const CARGO_PROXY_ENV: &str = "CARGO_HTTP_PROXY";
     const CAINFO_ENV: &str = "CARGO_HTTP_CAINFO";
     const PROXY_CAINFO_ENV: &str = "CARGO_HTTP_PROXY_CAINFO";
@@ -158,6 +161,12 @@ fn tls_environment(proxy_address: &str, ca_certificate_path: &std::path::Path) -
     // interceptor's certificates because they name no CRL or OCSP endpoint.
     // The check would only ever see those certificates, never the registry's.
     environment.push(env_var(CHECK_REVOKE_ENV, "false"));
+    // With `net.git-fetch-with-cli`, Cargo clones git dependencies with the
+    // git CLI, which reads none of Cargo's CA settings.
+    environment.extend(git_tls_environment(
+        ca_certificate_path,
+        inherited_git_config_count,
+    ));
     environment
 }
 
@@ -200,7 +209,7 @@ fn crate_download(request_path: &str) -> Option<(&str, &str)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     fn tls_proxy() -> InterceptionMode {
         InterceptionMode::TlsProxy {
@@ -303,6 +312,33 @@ mod tests {
             value_of(&launch.environment, "CARGO_HTTP_CHECK_REVOKE"),
             Some("false")
         );
+    }
+
+    #[test]
+    fn tls_proxy_makes_the_git_cli_trust_the_ca() {
+        let environment = tls_environment("127.0.0.1:8080", Path::new("/tmp/cscf-ca.crt"), None);
+        assert_eq!(
+            value_of(&environment, "GIT_SSL_CAINFO"),
+            Some("/tmp/cscf-ca.crt")
+        );
+        assert_eq!(
+            value_of(&environment, "GIT_CONFIG_KEY_0"),
+            Some("http.schannelUseSSLCAInfo")
+        );
+        assert_eq!(value_of(&environment, "GIT_CONFIG_VALUE_0"), Some("true"));
+        assert_eq!(value_of(&environment, "GIT_CONFIG_COUNT"), Some("1"));
+    }
+
+    #[test]
+    fn git_config_entry_follows_an_inherited_git_config_count() {
+        let environment =
+            tls_environment("127.0.0.1:8080", Path::new("/tmp/cscf-ca.crt"), Some("2"));
+        assert_eq!(
+            value_of(&environment, "GIT_CONFIG_KEY_2"),
+            Some("http.schannelUseSSLCAInfo")
+        );
+        assert_eq!(value_of(&environment, "GIT_CONFIG_COUNT"), Some("3"));
+        assert_eq!(value_of(&environment, "GIT_CONFIG_KEY_0"), None);
     }
 
     #[test]
