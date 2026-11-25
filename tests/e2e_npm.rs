@@ -366,3 +366,58 @@ fn npm_installs_a_git_dependency_with_inherited_git_config_entries() {
         ],
     );
 }
+
+/// A self-signed certificate in PEM, standing in for a corporate CA.
+fn corporate_ca_pem() -> String {
+    rcgen::generate_simple_self_signed(vec!["corporate-ca.example".to_string()])
+        .expect("generate a test CA")
+        .cert
+        .pem()
+}
+
+/// Installs the canary with `npmrc` as the user's npmrc, and checks that npm
+/// still trusted cscf's proxy, so cscf saw and blocked the download.
+fn assert_canary_blocked_with_user_npmrc(label: &str, npmrc: &str) {
+    let server = MockServer::start();
+    let canary_lookup = mount_verdict_api_denying(&server, CANARY_PURL);
+    let project = NpmProject::new(label);
+    std::fs::write(project.home.path().join(".npmrc"), npmrc).expect("write .npmrc");
+
+    let output = run_cscf(
+        "npm",
+        &project.install_args(CANARY_TARBALL),
+        &server.base_url(),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
+
+    assert!(
+        canary_lookup.calls() > 0,
+        "the Verdict API should have been asked about the canary.\nstderr:\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_canary_blocked(&output, &project);
+}
+
+#[test]
+fn a_cafile_in_the_user_npmrc_keeps_npm_trusting_cscf() {
+    if !npm_available("npm npmrc cafile e2e") {
+        return;
+    }
+    let ca = IsolatedHome::new("npm-npmrc-cafile-ca");
+    let cafile = ca.path().join("corporate-ca.pem");
+    std::fs::write(&cafile, corporate_ca_pem()).expect("write the CA file");
+    assert_canary_blocked_with_user_npmrc(
+        "npm-npmrc-cafile",
+        &format!("cafile={}\n", utf8(&cafile)),
+    );
+}
+
+#[test]
+fn an_inline_ca_in_the_user_npmrc_keeps_npm_trusting_cscf() {
+    if !npm_available("npm npmrc ca e2e") {
+        return;
+    }
+    let pem = corporate_ca_pem().lines().collect::<Vec<_>>().join("\\n");
+    assert_canary_blocked_with_user_npmrc("npm-npmrc-ca", &format!("ca=\"{pem}\"\n"));
+}
