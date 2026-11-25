@@ -8,7 +8,7 @@
 
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
-const { spawnSync } = require("node:child_process");
+const { spawn } = require("node:child_process");
 
 const platform = `${process.platform}-${process.arch}`;
 const executable = process.platform === "win32" ? "cscf.exe" : "cscf";
@@ -19,12 +19,35 @@ if (!existsSync(binary)) {
   process.exit(1);
 }
 
-const result = spawnSync(binary, process.argv.slice(2), { stdio: "inherit" });
-if (result.error) {
-  console.error(`cscf: could not run ${binary}: ${result.error.message}`);
+function couldNotRun(error) {
+  console.error(`cscf: could not run ${binary}: ${error.message}`);
   process.exit(1);
 }
-if (result.signal) {
-  process.kill(process.pid, result.signal);
+
+let child;
+try {
+  child = spawn(binary, process.argv.slice(2), { stdio: "inherit" });
+} catch (error) {
+  // spawn() emits only some start-up errors (ENOENT, EACCES and a few more)
+  // and throws the others, such as E2BIG.
+  couldNotRun(error);
 }
-process.exit(result.status ?? 1);
+// Pass SIGINT and SIGTERM on to cscf, which handles them as when it gets them
+// itself; without a handler Node would exit and leave cscf running. Windows
+// delivers Ctrl-C to cscf itself, and Node's kill() there would end cscf before
+// it cleans up, so Node only waits.
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    if (process.platform !== "win32") {
+      child.kill(signal);
+    }
+  });
+}
+child.on("error", couldNotRun);
+child.on("exit", (status, signal) => {
+  if (signal) {
+    process.removeAllListeners(signal);
+    process.kill(process.pid, signal);
+  }
+  process.exit(status ?? 1);
+});
