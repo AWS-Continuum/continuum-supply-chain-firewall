@@ -29,7 +29,7 @@ impl PackageManager for Npm {
     }
 
     fn supported_interceptions(&self) -> &'static [InterceptionKind] {
-        // npm can be pointed at a TLS proxy (HTTPS_PROXY + extra CA) or a
+        // npm can be pointed at a TLS proxy (HTTPS_PROXY + CA) or a
         // registry facade (npm_config_registry); `environment_for` configures
         // either. Whether a registry *backend* exists is the session's concern.
         &[InterceptionKind::TlsProxy, InterceptionKind::RegistryProxy]
@@ -139,10 +139,12 @@ fn environment_for(
             for name in ["npm_config_https_proxy", "npm_config_proxy"] {
                 environment.push(env_var(name, proxy_url(proxy_address)));
             }
-            environment.push(env_var(
-                EXTRA_CA_ENV,
-                path_to_env_value(ca_certificate_path),
-            ));
+            let ca_certificate = path_to_env_value(ca_certificate_path);
+            // A `cafile` or `ca` in an npmrc replaces Node's roots and NODE_EXTRA_CA_CERTS, so npm
+            // would reject the proxy's certificates. npm ranks npm_config_cafile above every npmrc,
+            // and its requests go through the proxy, whose certificates cscf's CA signs.
+            environment.push(env_var(CA_FILE_ENV, ca_certificate.clone()));
+            environment.push(env_var(EXTRA_CA_ENV, ca_certificate));
             // npm clones git dependencies with git, which reads none of npm's CA settings.
             environment.extend(git_tls_environment(
                 ca_certificate_path,
@@ -210,7 +212,7 @@ mod tests {
     }
 
     #[test]
-    fn tls_proxy_sets_proxy_and_additive_ca() {
+    fn tls_proxy_sets_proxy_and_ca() {
         let environment = environment_for(&tls_proxy(), None);
         assert_eq!(
             value_of(&environment, "HTTPS_PROXY"),
@@ -218,6 +220,11 @@ mod tests {
         );
         assert_eq!(
             value_of(&environment, "NODE_EXTRA_CA_CERTS"),
+            Some("/tmp/cscf-ca.crt")
+        );
+        // A cafile or ca in an npmrc would otherwise replace the extra CA.
+        assert_eq!(
+            value_of(&environment, "npm_config_cafile"),
             Some("/tmp/cscf-ca.crt")
         );
         assert_eq!(value_of(&environment, "npm_config_registry"), None);

@@ -8,6 +8,8 @@
 //! return an exact external [`Purl`], so this policy stays independent of every
 //! package-manager format and transport.
 
+use std::collections::HashMap;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use crate::proxy::engine::{ArtifactPolicy, Decision};
@@ -65,6 +67,13 @@ pub struct VerdictPolicy<P: VerdictProvider> {
     /// verdict service fails open (allow, reported unverified) by default rather
     /// than stalling the install. `None` waits indefinitely.
     lookup_timeout: Option<Duration>,
+    /// The verdicts this run has received, by pURL. Maven fetches a
+    /// dependency's `.pom` and then its `.jar`, which name one package, and each
+    /// lookup counts against the account's request rate, so a later download of
+    /// a package reuses its verdict (two downloads that race can still both look
+    /// it up). Only verdicts are kept: a failed or timed-out lookup is tried
+    /// again.
+    verdicts: Mutex<HashMap<String, Verdict>>,
 }
 
 impl<P: VerdictProvider> VerdictPolicy<P> {
@@ -78,6 +87,7 @@ impl<P: VerdictProvider> VerdictPolicy<P> {
             on_unknown,
             on_unauthenticated: UnknownAction::FailClosed,
             lookup_timeout: None,
+            verdicts: Mutex::new(HashMap::new()),
         }
     }
 
@@ -97,6 +107,7 @@ impl<P: VerdictProvider> VerdictPolicy<P> {
             } else {
                 Some(timeout)
             },
+            verdicts: Mutex::new(HashMap::new()),
         }
     }
 
@@ -131,22 +142,46 @@ impl<P: VerdictProvider> VerdictPolicy<P> {
             },
         }
     }
+
+    /// The verdict this run already received for `purl`, if any.
+    fn known_verdict(&self, purl: &Purl) -> Option<Verdict> {
+        self.verdicts
+            .lock()
+            .ok()
+            .and_then(|verdicts| verdicts.get(purl.as_str()).cloned())
+    }
+
+    /// Keep `verdict` for the rest of the run.
+    fn remember(&self, purl: &Purl, verdict: &Verdict) {
+        if let Ok(mut verdicts) = self.verdicts.lock() {
+            verdicts.insert(purl.as_str().to_string(), verdict.clone());
+        }
+    }
 }
 
 impl<P: VerdictProvider> ArtifactPolicy for VerdictPolicy<P> {
     async fn decide(&self, purl: &Purl) -> Decision {
-        let lookup = self.provider.verdict(purl);
-        match self.lookup_timeout {
-            None => self.decide_from_verdict(lookup.await),
-            Some(limit) => match tokio::time::timeout(limit, lookup).await {
-                Ok(result) => self.decide_from_verdict(result),
-                // A lookup that overran is a transient unknown, not an auth failure.
-                Err(_elapsed) => self.act(
-                    self.on_unknown,
-                    &format!("verdict lookup timed out after {}s", limit.as_secs()),
-                ),
-            },
+        if let Some(verdict) = self.known_verdict(purl) {
+            return self.decide_from_verdict(Ok(verdict));
         }
+        let lookup = self.provider.verdict(purl);
+        let result = match self.lookup_timeout {
+            None => lookup.await,
+            Some(limit) => match tokio::time::timeout(limit, lookup).await {
+                Ok(result) => result,
+                // A lookup that overran is a transient unknown, not an auth failure.
+                Err(_elapsed) => {
+                    return self.act(
+                        self.on_unknown,
+                        &format!("verdict lookup timed out after {}s", limit.as_secs()),
+                    );
+                }
+            },
+        };
+        if let Ok(verdict) = &result {
+            self.remember(purl, verdict);
+        }
+        self.decide_from_verdict(result)
     }
 }
 
@@ -330,6 +365,106 @@ mod tests {
             Duration::from_secs(30),
         );
         assert_eq!(policy.decide(&purl()).await, Decision::Allow);
+    }
+
+    #[tokio::test]
+    async fn a_package_fetched_twice_is_looked_up_once() {
+        // Maven fetches a dependency's .pom and then its .jar, which name one
+        // package. StubProvider panics when it is asked a second time.
+        let policy = VerdictPolicy::new(
+            StubProvider::new(Ok(Verdict::Deny {
+                reason: "flagged malicious by the verdict service: GHSA-x".to_string(),
+            })),
+            UnknownAction::FailOpen,
+        );
+        for _ in 0..2 {
+            assert_eq!(
+                policy.decide(&purl()).await,
+                Decision::Block {
+                    reason: "flagged malicious by the verdict service: GHSA-x".to_string()
+                }
+            );
+        }
+    }
+
+    /// Answers each lookup with the next scripted result and counts the lookups.
+    struct ScriptedProvider {
+        results: Mutex<Vec<Result<Verdict, VerdictError>>>,
+        calls: std::sync::atomic::AtomicUsize,
+    }
+
+    impl VerdictProvider for ScriptedProvider {
+        async fn verdict(&self, _purl: &Purl) -> Result<Verdict, VerdictError> {
+            self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let mut results = self.results.lock().unwrap();
+            assert!(!results.is_empty(), "unexpected extra lookup");
+            results.remove(0)
+        }
+    }
+
+    /// Stalls on its first lookup, past a short timeout, and allows after that.
+    struct SlowThenAllow {
+        calls: std::sync::atomic::AtomicUsize,
+    }
+
+    impl VerdictProvider for SlowThenAllow {
+        async fn verdict(&self, _purl: &Purl) -> Result<Verdict, VerdictError> {
+            if self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+                tokio::time::sleep(Duration::from_secs(5)).await;
+            }
+            Ok(Verdict::Allow)
+        }
+    }
+
+    #[tokio::test]
+    async fn a_lookup_that_timed_out_is_tried_again() {
+        let policy = VerdictPolicy::with_timeout(
+            SlowThenAllow {
+                calls: std::sync::atomic::AtomicUsize::new(0),
+            },
+            UnknownAction::FailOpen,
+            Duration::from_millis(20),
+        );
+        assert!(matches!(
+            policy.decide(&purl()).await,
+            Decision::AllowUnverified { .. }
+        ));
+        assert_eq!(policy.decide(&purl()).await, Decision::Allow);
+        assert_eq!(policy.decide(&purl()).await, Decision::Allow);
+        assert_eq!(
+            policy
+                .provider
+                .calls
+                .load(std::sync::atomic::Ordering::SeqCst),
+            2
+        );
+    }
+
+    #[tokio::test]
+    async fn a_lookup_without_a_verdict_is_tried_again() {
+        let policy = VerdictPolicy::new(
+            ScriptedProvider {
+                results: Mutex::new(vec![
+                    Err(VerdictError::Unverifiable("boom".to_string())),
+                    Ok(Verdict::Allow),
+                ]),
+                calls: std::sync::atomic::AtomicUsize::new(0),
+            },
+            UnknownAction::FailOpen,
+        );
+        assert!(matches!(
+            policy.decide(&purl()).await,
+            Decision::AllowUnverified { .. }
+        ));
+        assert_eq!(policy.decide(&purl()).await, Decision::Allow);
+        assert_eq!(policy.decide(&purl()).await, Decision::Allow);
+        assert_eq!(
+            policy
+                .provider
+                .calls
+                .load(std::sync::atomic::Ordering::SeqCst),
+            2
+        );
     }
 
     #[test]

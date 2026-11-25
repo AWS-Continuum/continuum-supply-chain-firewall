@@ -188,8 +188,13 @@ With RubyGems older than 3.3, such as the one in macOS's built-in Ruby, `cscf`
 works out each gem's name from the download's file name, which can be wrong for
 some names that contain a version number.
 
-npm and pip dependencies installed from a Git repository are not verified. Their
-registry dependencies are.
+npm, pip and Cargo dependencies installed from a Git repository are not verified.
+Their registry dependencies are.
+
+`cscf` gives Maven its proxy through Maven's global settings file, which
+replaces the Maven installation's `conf/settings.xml` for the run. Mirrors,
+servers, and other settings there don't apply. Put them in
+`~/.m2/settings.xml`, which `cscf` keeps.
 
 ## Security
 
