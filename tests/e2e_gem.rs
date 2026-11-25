@@ -19,6 +19,10 @@ use common::{
 const GEM_NAME: &str = "rainbow";
 const GEM_VERSION: &str = "3.1.1";
 const GEM_PURL: &str = "pkg:gem/rainbow@3.1.1";
+// A gem whose name has a version-shaped segment followed by a word.
+const DASHED_GEM_NAME: &str = "http-2-next";
+const DASHED_GEM_VERSION: &str = "0.5.1";
+const DASHED_GEM_PURL: &str = "pkg:gem/http-2-next@0.5.1";
 
 /// Whether the gem e2e should run; logs the reason (or fails under `CI`) if not.
 fn gem_available(test: &str) -> bool {
@@ -32,13 +36,24 @@ fn gem_available(test: &str) -> bool {
 struct GemInstall {
     home: IsolatedHome,
     install_dir: PathBuf,
+    name: &'static str,
+    version: &'static str,
 }
 
 impl GemInstall {
     fn new(label: &str) -> Self {
+        Self::of(label, GEM_NAME, GEM_VERSION)
+    }
+
+    fn of(label: &str, name: &'static str, version: &'static str) -> Self {
         let home = IsolatedHome::new(label);
         let install_dir = home.path().join("gems");
-        Self { home, install_dir }
+        Self {
+            home,
+            install_dir,
+            name,
+            version,
+        }
     }
 
     fn run(&self, server: &MockServer) -> Output {
@@ -46,9 +61,9 @@ impl GemInstall {
             "gem",
             &[
                 "install",
-                GEM_NAME,
+                self.name,
                 "--version",
-                GEM_VERSION,
+                self.version,
                 "--no-document",
                 "--install-dir",
                 utf8(&self.install_dir),
@@ -62,7 +77,7 @@ impl GemInstall {
     fn installed(&self) -> bool {
         self.install_dir
             .join("specifications")
-            .join(format!("{GEM_NAME}-{GEM_VERSION}.gemspec"))
+            .join(format!("{}-{}.gemspec", self.name, self.version))
             .exists()
     }
 }
@@ -130,6 +145,33 @@ fn gem_install_of_a_flagged_gem_installs_nothing() {
     assert!(
         !install.installed(),
         "rainbow should not be installed when blocked.\nstderr:\n{stderr}"
+    );
+}
+
+#[test]
+fn a_flagged_gem_with_a_version_shaped_name_segment_installs_nothing() {
+    if !gem_available("gem version-shaped name block e2e") {
+        return;
+    }
+
+    let server = MockServer::start();
+    let gem_lookup = mount_verdict_api_denying(&server, DASHED_GEM_PURL);
+    let install = GemInstall::of("gem-dashed-block", DASHED_GEM_NAME, DASHED_GEM_VERSION);
+
+    let output = install.run(&server);
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        gem_lookup.calls() > 0,
+        "the Verdict API should have been asked about {DASHED_GEM_PURL}.\nstderr:\n{stderr}"
+    );
+    assert!(
+        !output.status.success() && stderr.contains("blocked") && stderr.contains(DASHED_GEM_PURL),
+        "cscf should block the gem and name it by pURL.\nstderr:\n{stderr}"
+    );
+    assert!(
+        !install.installed(),
+        "the gem should not be installed when blocked.\nstderr:\n{stderr}"
     );
 }
 

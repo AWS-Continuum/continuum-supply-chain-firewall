@@ -3,9 +3,11 @@
 
 //! RubyGems (`gem`) adapter: TLS interception for `.gem` downloads.
 
+use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::io::Read;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use crate::cli::PkgRequest;
 use crate::pm::{
@@ -74,7 +76,32 @@ impl PackageManager for Gem {
     }
 
     fn recognize_artifact(&self, request_path: &str) -> Option<Purl> {
-        let (name, version) = gem_download(request_path)?;
+        INDEXED_NAMES.recognize(request_path)
+    }
+}
+
+/// The gem names this run looked up in the registry's compact index.
+static INDEXED_NAMES: IndexedNames = IndexedNames::new();
+
+/// Gem names from compact index requests (`/info/<name>`). RubyGems 3.3 and
+/// later request each gem's exact name there before downloading it, so a
+/// download is split at the name rather than guessed from its file name.
+/// Older RubyGems, such as macOS's built-in Ruby, never request it.
+struct IndexedNames(Mutex<BTreeSet<String>>);
+
+impl IndexedNames {
+    const fn new() -> Self {
+        Self(Mutex::new(BTreeSet::new()))
+    }
+
+    /// Keep the name of a compact index request, or return a download's pURL.
+    fn recognize(&self, request_path: &str) -> Option<Purl> {
+        let mut names = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(name) = info_request(request_path) {
+            names.insert(name.to_string());
+            return None;
+        }
+        let (name, version) = gem_download(request_path, &names)?;
         Some(Purl::from_raw(format!("pkg:gem/{name}@{version}")))
     }
 }
@@ -138,8 +165,13 @@ fn gemrc_list(existing: Option<OsString>, gemrc: &Path) -> String {
 /// Downloads are served at `/gems/<file>.gem` (`/downloads/` redirects there);
 /// the file is `<name>-<version>[-<platform>].gem`. The optional platform is a
 /// pURL qualifier, not identity, so it is dropped — as npm and pip drop theirs.
+/// The name is the longest of `indexed_names` the file name starts with, and
+/// the file name alone decides when none fits.
 /// See <https://github.com/package-url/purl-spec/blob/main/docs/types/definitions/gem-definition.md>.
-fn gem_download(request_path: &str) -> Option<(&str, &str)> {
+fn gem_download<'a>(
+    request_path: &'a str,
+    indexed_names: &BTreeSet<String>,
+) -> Option<(&'a str, &'a str)> {
     let path = request_path
         .split(['#', '?'])
         .next()
@@ -152,29 +184,120 @@ fn gem_download(request_path: &str) -> Option<(&str, &str)> {
         return None;
     }
     let stem = file.strip_suffix(".gem")?;
-    name_and_version(stem)
+    split_at_indexed_name(stem, indexed_names).or_else(|| name_and_version(stem))
+}
+
+/// The gem name in a compact index request, `/info/<name>`.
+fn info_request(request_path: &str) -> Option<&str> {
+    let path = request_path
+        .split(['#', '?'])
+        .next()
+        .unwrap_or(request_path);
+    let mut reversed = path.rsplit('/');
+    let name = reversed.next()?;
+    (reversed.next() == Some("info") && !name.is_empty()).then_some(name)
+}
+
+/// Split `<name>-<version>[-<platform>]` at the longest of `indexed_names` that
+/// leaves a version and a platform after it. Requiring the platform keeps a
+/// shorter indexed name, such as `http` for `http-2-next-1.0.3.gem`, from
+/// splitting another gem's file.
+fn split_at_indexed_name<'a>(
+    stem: &'a str,
+    indexed_names: &BTreeSet<String>,
+) -> Option<(&'a str, &'a str)> {
+    indexed_names
+        .iter()
+        .filter_map(|name| {
+            let rest = stem.strip_prefix(name.as_str())?.strip_prefix('-')?;
+            let tokens: Vec<&str> = rest.split('-').collect();
+            let (version, platform) = tokens.split_first()?;
+            (is_version_token(version) && is_platform(platform))
+                .then_some((&stem[..name.len()], *version))
+        })
+        .max_by_key(|(name, _)| name.len())
 }
 
 /// Split `<name>-<version>[-<platform>]` into name and version. The version is
-/// the first version token not immediately followed by another version token.
+/// the first version token that ends the file name or is followed by a
+/// platform, so a version-shaped segment of a name (`net-http-2`,
+/// `http-2-next`) stays in the name. If none is (the file name ends in a token
+/// no platform shape covers), the older rule decides: the first version token
+/// not followed by another version token.
 /// See <https://docs.ruby-lang.org/en/master/Gem/Version.html>.
 fn name_and_version(stem: &str) -> Option<(&str, &str)> {
     let tokens: Vec<&str> = stem.split('-').collect();
+    split_at_version(stem, &tokens, is_platform).or_else(|| {
+        split_at_version(stem, &tokens, |rest| {
+            rest.first().is_none_or(|next| !is_version_token(next))
+        })
+    })
+}
+
+/// The first split of `stem` at a version token whose following tokens
+/// `rest_fits` accepts.
+fn split_at_version<'a>(
+    stem: &'a str,
+    tokens: &[&'a str],
+    rest_fits: impl Fn(&[&str]) -> bool,
+) -> Option<(&'a str, &'a str)> {
     let mut offset = 0;
     for (index, token) in tokens.iter().enumerate() {
-        let next_is_version = tokens
-            .get(index + 1)
-            .is_some_and(|next| is_version_token(next));
-        if index > 0 && is_version_token(token) && !next_is_version {
+        if index > 0 && is_version_token(token) && rest_fits(&tokens[index + 1..]) {
             let name = &stem[..offset - 1];
             if name.is_empty() {
                 return None;
             }
-            return Some((name, token));
+            return Some((name, *token));
         }
         offset += token.len() + 1;
     }
     None
+}
+
+/// Whether `tokens` are empty or spell a platform the way `Gem::Platform#to_s`
+/// writes one: `[<cpu>-]<os>[-<os version>]` (`java`, `java-1.8`,
+/// `x86_64-linux`, `arm64-darwin-23`, `x64-mingw-ucrt`). RubyGems keeps any CPU
+/// name, so only the operating system is checked.
+fn is_platform(tokens: &[&str]) -> bool {
+    match tokens {
+        [] => true,
+        [os] => is_platform_os(os),
+        // Written without a CPU, a platform can still carry an OS version.
+        [os, version] if is_platform_os(os) && is_version_token(version) => true,
+        [cpu, os] | [cpu, os, _] => !cpu.is_empty() && !is_version_token(cpu) && is_platform_os(os),
+        _ => false,
+    }
+}
+
+/// Whether `token` is an operating system `Gem::Platform` names, with the
+/// version suffix it allows on some (`darwin22`, `java1.8`).
+fn is_platform_os(token: &str) -> bool {
+    const NAMES: &[&str] = &[
+        "cygwin",
+        // Legacy file names only: Gem::Platform writes jruby as java.
+        "jruby",
+        "linux",
+        "macruby",
+        "mingw",
+        "mingw32",
+        "mswin32",
+        "mswin64",
+        "netbsdelf",
+        "unknown",
+        "wasi",
+    ];
+    const VERSIONED: &[&str] = &[
+        "aix", "dalvik", "darwin", "dotnet", "freebsd", "java", "openbsd", "solaris",
+    ];
+    NAMES.contains(&token)
+        || VERSIONED.iter().any(|os| {
+            token.strip_prefix(os).is_some_and(|suffix| {
+                suffix
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || byte == b'.')
+            })
+        })
 }
 
 /// Whether `token` is one Gem::Version: a leading digit group then dot-separated
@@ -452,7 +575,7 @@ mod tests {
     fn resolves_a_version_shaped_name_segment() {
         // A bare integer is a valid Gem::Version token, so a name ending in a
         // numeric segment has two version candidates. The real version is the one
-        // not followed by another version token; stopping at the first (`2`) would
+        // followed by nothing or by a platform; stopping at the first (`2`) would
         // wrongly yield `pkg:gem/net-http@2`.
         assert_eq!(
             Gem.recognize_artifact("/gems/net-http-2-1.0.0.gem")
@@ -460,20 +583,154 @@ mod tests {
                 .as_str(),
             "pkg:gem/net-http-2@1.0.0"
         );
+        assert_eq!(
+            Gem.recognize_artifact("/gems/http-2-1.0.2.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/http-2@1.0.2"
+        );
     }
 
     #[test]
     fn drops_a_platform_ending_in_a_number() {
         // A platform can end in a numeric OS token (`...-darwin-23`), itself a
-        // valid version token. The lookahead must not mistake it for the version:
-        // the true version is the first candidate not followed by another, so the
-        // trailing `23` is dropped with the rest of the platform.
+        // valid version token. The true version is the first candidate followed
+        // by nothing or by a platform, so the trailing `23` is dropped with the
+        // rest of the platform.
         assert_eq!(
             Gem.recognize_artifact("/gems/nokogiri-1.15.0-arm64-darwin-23.gem")
                 .unwrap()
                 .as_str(),
             "pkg:gem/nokogiri@1.15.0"
         );
+    }
+
+    #[test]
+    fn keeps_a_version_shaped_segment_followed_by_a_word_in_the_name() {
+        // http-2-next is published as http-2-next-<version>.gem. Its `2` is
+        // followed by `next`, which is not a platform, so it is part of the name;
+        // taking it for the version would check `pkg:gem/http@2` instead.
+        assert_eq!(
+            Gem.recognize_artifact("/gems/http-2-next-1.0.3.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/http-2-next@1.0.3"
+        );
+        assert_eq!(
+            Gem.recognize_artifact("/gems/http-2-next-1.0.3-java.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/http-2-next@1.0.3"
+        );
+    }
+
+    #[test]
+    fn takes_the_name_from_its_compact_index_request() {
+        // The file name alone splits this one at its first version-shaped segment.
+        let names = IndexedNames::new();
+        assert!(names.recognize("/info/foo-1-linux").is_none());
+        for (path, purl) in [
+            ("/gems/foo-1-linux-1.0.0.gem", "pkg:gem/foo-1-linux@1.0.0"),
+            (
+                "/gems/foo-1-linux-1.0.0-x86_64-linux.gem",
+                "pkg:gem/foo-1-linux@1.0.0",
+            ),
+        ] {
+            assert_eq!(names.recognize(path).unwrap().as_str(), purl, "{path}");
+        }
+    }
+
+    #[test]
+    fn takes_the_longest_name_requested() {
+        let names = IndexedNames::new();
+        for name in ["http", "http-2-next", "foo", "foo-1-linux"] {
+            assert!(names.recognize(&format!("/info/{name}")).is_none());
+        }
+        for (path, purl) in [
+            (
+                "/gems/http-2-next-1.0.3-java.gem",
+                "pkg:gem/http-2-next@1.0.3",
+            ),
+            ("/gems/foo-1-linux-1.0.0.gem", "pkg:gem/foo-1-linux@1.0.0"),
+            ("/gems/foo-2.0.0.gem", "pkg:gem/foo@2.0.0"),
+        ] {
+            assert_eq!(names.recognize(path).unwrap().as_str(), purl, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_download_before_its_compact_index_request_is_split_by_its_file_name() {
+        let names = IndexedNames::new();
+        assert_eq!(
+            names
+                .recognize("/gems/foo-1-linux-1.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/foo@1"
+        );
+        assert!(names.recognize("/info/foo-1-linux").is_none());
+        assert_eq!(
+            names
+                .recognize("/gems/foo-1-linux-1.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/foo-1-linux@1.0.0"
+        );
+    }
+
+    #[test]
+    fn the_adapter_keeps_compact_index_names_for_later_downloads() {
+        // The adapter keeps its names for the whole process, so no other test
+        // may request this one.
+        assert!(Gem.recognize_artifact("/info/cscf-test-9-java").is_none());
+        assert_eq!(
+            Gem.recognize_artifact("/gems/cscf-test-9-java-2.0.0.gem")
+                .unwrap()
+                .as_str(),
+            "pkg:gem/cscf-test-9-java@2.0.0"
+        );
+    }
+
+    #[test]
+    fn drops_the_platforms_rubygems_writes() {
+        for (path, purl) in [
+            (
+                "/gems/nokogiri-1.16.0-x64-mingw-ucrt.gem",
+                "pkg:gem/nokogiri@1.16.0",
+            ),
+            ("/gems/ffi-1.16.3-x86-mingw32.gem", "pkg:gem/ffi@1.16.3"),
+            (
+                "/gems/sqlite3-1.7.0-aarch64-linux.gem",
+                "pkg:gem/sqlite3@1.7.0",
+            ),
+            (
+                "/gems/grpc-1.60.0-x86_64-linux-musl.gem",
+                "pkg:gem/grpc@1.60.0",
+            ),
+            (
+                "/gems/sass-embedded-1.69.5-arm-linux-gnueabihf.gem",
+                "pkg:gem/sass-embedded@1.69.5",
+            ),
+            ("/gems/puma-6.4.0-java.gem", "pkg:gem/puma@6.4.0"),
+            ("/gems/foo-1.0.0-amd64-freebsd-13.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-jruby.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-universal-java-17.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-x86-mswin32-60.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-x64-mswin64-140.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-ia64-linux.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-x86_64-unknown.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-java-1.8.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-dotnet-2.0.gem", "pkg:gem/foo@1.0.0"),
+            ("/gems/foo-1.0.0-darwin-22.gem", "pkg:gem/foo@1.0.0"),
+            // No platform shape fits: the older rule decides.
+            ("/gems/foo-1.0.0-weird-os.gem", "pkg:gem/foo@1.0.0"),
+        ] {
+            assert_eq!(
+                Gem.recognize_artifact(path).unwrap().as_str(),
+                purl,
+                "{path}"
+            );
+        }
     }
 
     #[test]

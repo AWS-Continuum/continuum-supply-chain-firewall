@@ -184,6 +184,10 @@ throttled lookup up to five times, so an install can pause while it waits.
 Packages already in a local cache do not pass through `cscf`. They are not
 verified.
 
+With RubyGems older than 3.3, such as the one in macOS's built-in Ruby, `cscf`
+works out each gem's name from the download's file name, which can be wrong for
+some names that contain a version number.
+
 npm, pip and Cargo dependencies installed from a Git repository are not verified.
 Their registry dependencies are.
 
