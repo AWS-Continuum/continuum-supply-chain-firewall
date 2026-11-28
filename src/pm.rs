@@ -295,7 +295,17 @@ pub(crate) fn tool_output(program: &str, args: &[&str]) -> Option<String> {
 
 /// Return the adapter that owns `executable`, if cscf supports it.
 pub fn find(executable: &str) -> Option<&'static dyn PackageManager> {
-    supported().find(|manager| manager.matches(executable))
+    let command = command_name(executable)?;
+    supported().find(|manager| manager.matches(&command))
+}
+
+fn command_name(executable: &str) -> Option<String> {
+    let stem = Path::new(executable).file_stem()?.to_str()?;
+    if cfg!(windows) {
+        Some(stem.to_ascii_lowercase())
+    } else {
+        Some(stem.to_string())
+    }
 }
 
 /// Iterate over all compiled-in package-manager adapters.
@@ -510,6 +520,52 @@ mod tests {
         assert!(find("cross").is_none());
         assert!(find("pipenv").is_none());
         assert!(find("npmx").is_none());
+    }
+
+    fn found_id(executable: &str) -> Option<&'static str> {
+        find(executable).map(PackageManager::id)
+    }
+
+    #[test]
+    fn a_name_or_a_path_selects_the_adapter_by_its_file_name() {
+        for (executable, id) in [
+            ("/opt/x/bin/npm", "npm"),
+            ("./mvnw", "maven"),
+            ("/usr/bin/pip3.12", "pip"),
+            ("npm", "npm"),
+            ("pip3.12", "pip"),
+            ("npm.cmd", "npm"),
+            ("pip.exe", "pip"),
+            ("/opt/x/bin/mvnw.cmd", "maven"),
+        ] {
+            assert_eq!(found_id(executable), Some(id), "{executable}");
+        }
+    }
+
+    #[test]
+    fn a_file_name_that_only_starts_with_a_command_is_rejected() {
+        for executable in ["/x/npmx", "npmx.cmd"] {
+            assert_eq!(found_id(executable), None, "{executable}");
+        }
+    }
+
+    #[test]
+    #[cfg(not(windows))]
+    fn the_command_name_is_case_sensitive_off_windows() {
+        assert_eq!(found_id("NPM"), None);
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn a_windows_command_matches_in_any_case() {
+        for (executable, id) in [
+            (r"C:\tools\npm.cmd", "npm"),
+            ("NPM.CMD", "npm"),
+            (r".\mvnw.cmd", "maven"),
+            (r"C:\Python\Scripts\pip3.12.exe", "pip"),
+        ] {
+            assert_eq!(found_id(executable), Some(id), "{executable}");
+        }
     }
 
     #[test]
