@@ -1,0 +1,22 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: npm
+    directory: /npm
+    schedule:
+      interval: weekly
+
+  # The composite action has its own action.yml, which "/" doesn't cover.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/ecr-public-login
+    schedule:
+      interval: weekly
