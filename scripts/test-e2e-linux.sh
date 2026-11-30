@@ -14,11 +14,12 @@
 #
 # "build" writes one platform's test binaries to a tarball, and "test" runs
 # them in one distro: amazonlinux, debian, ubuntu, sles or alpine. CI runs
-# each distro in its own job this way.
+# each distro in its own job this way. npm10, npm11 and npm12 run only the
+# tests that use npm or Node.js, with the latest release of that npm major.
 
 set -uo pipefail
 
-DISTROS=(amazonlinux debian ubuntu sles alpine)
+DISTROS=(amazonlinux debian ubuntu sles alpine npm10 npm11 npm12)
 usage() {
   local IFS='|'
   echo "usage: $0 [linux/amd64|linux/arm64]" >&2
@@ -57,6 +58,7 @@ AMAZON_LINUX=public.ecr.aws/amazonlinux/amazonlinux:2023
 SLES=public.ecr.aws/suse/bci-base:15.7
 DEBIAN=public.ecr.aws/docker/library/debian:13
 UBUNTU=public.ecr.aws/ubuntu/ubuntu:24.04
+NODE=public.ecr.aws/docker/library/node:24-alpine
 
 # Builds the e2e test binaries into the volume and lists them in /e2e/tests,
 # one "<name> <path>" per line. Fails unless every tests/e2e_*.rs is listed.
@@ -128,7 +130,7 @@ fi
 while read -r name executable <&3; do
   case " $2 " in
     *" $name "*)
-      echo "SKIP $name: not in the distro repositories"
+      echo "SKIP $name: not run on this image"
       continue
       ;;
   esac
@@ -169,6 +171,19 @@ distro_test() {
 APT_TOOLS="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
 --no-install-recommends ca-certificates npm python3-pip golang-go maven default-jdk-headless ruby cargo git"
 
+# The e2e test binaries other than the ones named, from the test sources.
+tests_other_than() {
+  local file names=()
+  for file in "$REPO_DIR"/tests/e2e_*.rs; do
+    file="${file##*/}"
+    case " $* " in
+      *" ${file%.rs} "*) ;;
+      *) names+=("${file%.rs}") ;;
+    esac
+  done
+  echo "${names[*]}"
+}
+
 # Runs the e2e tests in the distro named $3 against the binaries in $2, a
 # volume or a host directory.
 test_distro() {
@@ -187,6 +202,11 @@ python3-pip go maven java-21-openjdk-devel ruby cargo git" "e2e_nuget"
     alpine)
       distro_test "$platform" "$binaries" "$ALPINE" "apk add --no-cache -q nodejs npm py3-pip go maven \
 openjdk21-jdk ruby cargo git dotnet8-sdk" ""
+      ;;
+    npm10 | npm11 | npm12)
+      distro_test "$platform" "$binaries" "$NODE" "apk add --no-cache -q git && \
+npm install -g -q npm@${3#npm}" \
+        "$(tests_other_than e2e_npm e2e_npm_launcher e2e_missing_region e2e_throttle)"
       ;;
   esac
 }
