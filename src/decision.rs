@@ -3,8 +3,10 @@
 
 //! Client for the Supply Chain Decision API.
 
+pub mod client;
+
 use aws_credential_types::provider::error::CredentialsError;
-use continuum_supply_chain_decision_client as decision_api;
+use client as decision_api;
 use decision_api::config::AppName;
 use decision_api::config::interceptors::InterceptorContext;
 use decision_api::config::retry::{

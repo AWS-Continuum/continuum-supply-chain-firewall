@@ -16,8 +16,9 @@ service, and blocks the ones it denies. The crate is
 - `src/proxy/` holds the two inspection backends: the TLS-intercepting proxy
   and the registry facade.
 - `src/decision.rs` calls the decision service through the generated client in
-  `vendor/continuum-supply-chain-decision-client`. Don't edit that crate; change
-  `codegen/model` and run `scripts/generate-decision-client.sh`.
+  `src/decision/client`. Don't edit that module; change `codegen/model` and run
+  `scripts/generate-decision-client.sh`. Its lint allowances come from that
+  script, and are the only `#[allow(...)]` the code style below permits.
 
 Use "Continuum For Software Supply Chain" in titles and opening sentences. Use
 "Continuum Supply Chain Firewall" when naming the firewall, and `cscf` for its
