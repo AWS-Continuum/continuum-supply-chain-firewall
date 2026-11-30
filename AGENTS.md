@@ -30,7 +30,7 @@ map and the related E2E tests aligned with it.
 
 | Package manager | E2E test | Platform |
 | --- | --- | --- |
-| `npm` | `tests/e2e_npm.rs` | All supported platforms |
+| `npm`/`npx` | `tests/e2e_npm.rs` | All supported platforms |
 | `pip`/`pip3` | `tests/e2e_pip.rs` | All supported platforms |
 | `cargo` | `tests/e2e_cargo.rs` | All supported platforms |
 | `gem` | `tests/e2e_gem.rs` | All supported platforms |

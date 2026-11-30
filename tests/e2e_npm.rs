@@ -18,6 +18,8 @@ use common::{
 
 const EXPRESS: &str = "express@4.21.2";
 const EXPRESS_PURL: &str = "pkg:npm/express@4.21.2";
+const SEMVER: &str = "semver@7.6.3";
+const SEMVER_PURL: &str = "pkg:npm/semver@7.6.3";
 // The canary is installed straight from its tarball URL, and cscf answers
 // that download with a 403 before the request reaches the registry.
 const CANARY_TARBALL: &str =
@@ -73,6 +75,20 @@ impl NpmProject {
             utf8(&self.cache),
             package,
         ]
+    }
+
+    fn npx_args<'a>(&'a self, command: &[&'a str]) -> Vec<&'a str> {
+        let mut args = vec!["--yes", "--cache", utf8(&self.cache)];
+        args.extend_from_slice(command);
+        args
+    }
+
+    fn fetched_by_npx(&self, package: &str) -> bool {
+        std::fs::read_dir(self.cache.join("_npx"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .any(|run| run.path().join("node_modules").join(package).exists())
     }
 
     fn installed(&self, package: &str) -> bool {
@@ -309,6 +325,95 @@ fn a_proxy_in_the_user_npmrc_stops_the_run_before_npm_starts() {
     assert!(
         !String::from_utf8_lossy(&output.stderr).contains("secret"),
         "cscf should not print the proxy's password"
+    );
+}
+
+#[test]
+fn npx_runs_a_package_with_a_clean_verdict() {
+    if !npm_available("npx allow e2e") {
+        return;
+    }
+
+    let server = MockServer::start();
+    let verdict = mount_verdict_api(&server, VerdictBehavior::Allow);
+    let project = NpmProject::new("npx-allow");
+
+    let output = run_cscf(
+        "npx",
+        &project.npx_args(&[SEMVER, "1.2.3"]),
+        &server.base_url(),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "a clean verdict should let npx run the package.\nstderr:\n{stderr}"
+    );
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.2.3");
+    assert!(
+        verdict.calls() > 0 && stderr.contains(SEMVER_PURL),
+        "cscf should report verifying semver by pURL.\nstderr:\n{stderr}"
+    );
+}
+
+#[test]
+fn npx_of_a_flagged_registry_package_is_blocked() {
+    if !npm_available("npx block e2e") {
+        return;
+    }
+
+    let server = MockServer::start();
+    let semver_lookup = mount_verdict_api_denying(&server, SEMVER_PURL);
+    let project = NpmProject::new("npx-block");
+
+    let output = run_cscf(
+        "npx",
+        &project.npx_args(&[SEMVER, "1.2.3"]),
+        &server.base_url(),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !output.status.success() && semver_lookup.calls() > 0,
+        "npx must fail once semver is denied.\nstderr:\n{stderr}"
+    );
+    assert!(
+        stderr.contains("blocked") && stderr.contains(SEMVER_PURL),
+        "cscf should report blocking semver by pURL.\nstderr:\n{stderr}"
+    );
+    assert!(
+        output.stdout.is_empty() && !project.fetched_by_npx("semver"),
+        "npx must not unpack or run semver.\nstderr:\n{stderr}"
+    );
+}
+
+#[test]
+fn a_proxy_in_the_user_npmrc_stops_npx_before_it_starts() {
+    if find_tool("npx").is_none() {
+        skip_or_fail_missing_tool("npx", "npx configured proxy e2e");
+        return;
+    }
+    let server = MockServer::start();
+    let project = NpmProject::new("npx-npmrc-proxy");
+    let npmrc = project.home.path().join(".npmrc");
+    std::fs::write(&npmrc, "https-proxy=http://corp.example:3128\n").expect("write .npmrc");
+
+    let output = run_cscf(
+        "npx",
+        &project.npx_args(&[SEMVER, "1.2.3"]),
+        &server.base_url(),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
+
+    assert_stopped_before_the_package_manager(
+        &output,
+        &project.home,
+        &format!("https-proxy in {}", npmrc.display()),
     );
 }
 
