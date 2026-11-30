@@ -1,43 +1,38 @@
-** aead 0.6.1 - https://crates.io/crates/aead/0.6.1
-** aes 0.9.3 - https://crates.io/crates/aes/0.9.3
-** aes-gcm 0.11.1 - https://crates.io/crates/aes-gcm/0.11.1
-** base64ct 1.8.3 - https://crates.io/crates/base64ct/1.8.3
-** block-buffer 0.10.4 - https://crates.io/crates/block-buffer/0.10.4
-** block-buffer 0.12.1 - https://crates.io/crates/block-buffer/0.12.1
-** block-padding 0.4.2 - https://crates.io/crates/block-padding/0.4.2
-** cbc 0.2.1 - https://crates.io/crates/cbc/0.2.1
-** chacha20 0.10.2 - https://crates.io/crates/chacha20/0.10.2
-** cipher 0.5.2 - https://crates.io/crates/cipher/0.5.2
-** cms 0.3.0-pre.1 - https://crates.io/crates/cms/0.3.0-pre.1
-** const-oid 0.10.2 - https://crates.io/crates/const-oid/0.10.2
-** cpubits 0.1.1 - https://crates.io/crates/cpubits/0.1.1
-** cpufeatures 0.2.17 - https://crates.io/crates/cpufeatures/0.2.17
-** cpufeatures 0.3.1 - https://crates.io/crates/cpufeatures/0.3.1
-** crypto-common 0.1.7 - https://crates.io/crates/crypto-common/0.1.7
-** crypto-common 0.2.2 - https://crates.io/crates/crypto-common/0.2.2
-** ctr 0.10.1 - https://crates.io/crates/ctr/0.10.1
-** der 0.8.2 - https://crates.io/crates/der/0.8.2
-** der_derive 0.8.0 - https://crates.io/crates/der_derive/0.8.0
-** digest 0.10.7 - https://crates.io/crates/digest/0.10.7
-** digest 0.11.3 - https://crates.io/crates/digest/0.11.3
-** ghash 0.6.0 - https://crates.io/crates/ghash/0.6.0
-** hmac 0.13.0 - https://crates.io/crates/hmac/0.13.0
-** hybrid-array 0.4.14 - https://crates.io/crates/hybrid-array/0.4.14
-** inout 0.2.2 - https://crates.io/crates/inout/0.2.2
-** pbkdf2 0.13.0 - https://crates.io/crates/pbkdf2/0.13.0
-** pem-rfc7468 1.0.0 - https://crates.io/crates/pem-rfc7468/1.0.0
-** pkcs12 0.2.0-pre.0 - https://crates.io/crates/pkcs12/0.2.0-pre.0
-** pkcs5 0.8.1 - https://crates.io/crates/pkcs5/0.8.1
-** pkcs8 0.11.0 - https://crates.io/crates/pkcs8/0.11.0
-** polyval 0.7.3 - https://crates.io/crates/polyval/0.7.3
-** salsa20 0.11.0 - https://crates.io/crates/salsa20/0.11.0
-** scrypt 0.12.0 - https://crates.io/crates/scrypt/0.12.0
-** sha1 0.10.7 - https://crates.io/crates/sha1/0.10.7
-** sha1 0.11.0 - https://crates.io/crates/sha1/0.11.0
-** sha2 0.11.0 - https://crates.io/crates/sha2/0.11.0
-** spki 0.8.0 - https://crates.io/crates/spki/0.8.0
-** universal-hash 0.6.1 - https://crates.io/crates/universal-hash/0.6.1
-** x509-cert 0.3.0 - https://crates.io/crates/x509-cert/0.3.0
+** aead - https://crates.io/crates/aead
+** aes - https://crates.io/crates/aes
+** aes-gcm - https://crates.io/crates/aes-gcm
+** base64ct - https://crates.io/crates/base64ct
+** block-buffer - https://crates.io/crates/block-buffer
+** block-padding - https://crates.io/crates/block-padding
+** cbc - https://crates.io/crates/cbc
+** chacha20 - https://crates.io/crates/chacha20
+** cipher - https://crates.io/crates/cipher
+** cms - https://crates.io/crates/cms
+** const-oid - https://crates.io/crates/const-oid
+** cpubits - https://crates.io/crates/cpubits
+** cpufeatures - https://crates.io/crates/cpufeatures
+** crypto-common - https://crates.io/crates/crypto-common
+** ctr - https://crates.io/crates/ctr
+** der - https://crates.io/crates/der
+** der_derive - https://crates.io/crates/der_derive
+** digest - https://crates.io/crates/digest
+** ghash - https://crates.io/crates/ghash
+** hmac - https://crates.io/crates/hmac
+** hybrid-array - https://crates.io/crates/hybrid-array
+** inout - https://crates.io/crates/inout
+** pbkdf2 - https://crates.io/crates/pbkdf2
+** pem-rfc7468 - https://crates.io/crates/pem-rfc7468
+** pkcs12 - https://crates.io/crates/pkcs12
+** pkcs5 - https://crates.io/crates/pkcs5
+** pkcs8 - https://crates.io/crates/pkcs8
+** polyval - https://crates.io/crates/polyval
+** salsa20 - https://crates.io/crates/salsa20
+** scrypt - https://crates.io/crates/scrypt
+** sha1 - https://crates.io/crates/sha1
+** sha2 - https://crates.io/crates/sha2
+** spki - https://crates.io/crates/spki
+** universal-hash - https://crates.io/crates/universal-hash
+** x509-cert - https://crates.io/crates/x509-cert
 
                               Apache License
                         Version 2.0, January 2004
@@ -241,7 +236,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** aead 0.6.1 - https://crates.io/crates/aead/0.6.1
+** aead - https://crates.io/crates/aead
 
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 Copyright (c) 2019 MobileCoin, LLC
@@ -270,7 +265,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** aes 0.9.3 - https://crates.io/crates/aes/0.9.3
+** aes - https://crates.io/crates/aes
 
 Copyright (c) 2018-2024 The RustCrypto Project Developers
 Copyright (c) 2018 Artyom Pavlov
@@ -299,10 +294,10 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** aes-gcm 0.11.1 - https://crates.io/crates/aes-gcm/0.11.1
-** chacha20 0.10.2 - https://crates.io/crates/chacha20/0.10.2
-** ghash 0.6.0 - https://crates.io/crates/ghash/0.6.0
-** polyval 0.7.3 - https://crates.io/crates/polyval/0.7.3
+** aes-gcm - https://crates.io/crates/aes-gcm
+** chacha20 - https://crates.io/crates/chacha20
+** ghash - https://crates.io/crates/ghash
+** polyval - https://crates.io/crates/polyval
 
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 
@@ -330,63 +325,63 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** arc-swap 1.9.2 - https://crates.io/crates/arc-swap/1.9.2
-** asn1-rs 0.7.2 - https://crates.io/crates/asn1-rs/0.7.2
-** asn1-rs-derive 0.6.0 - https://crates.io/crates/asn1-rs-derive/0.6.0
-** asn1-rs-impl 0.2.0 - https://crates.io/crates/asn1-rs-impl/0.2.0
-** atomic-waker 1.1.2 - https://crates.io/crates/atomic-waker/1.1.2
-** base64 0.22.1 - https://crates.io/crates/base64/0.22.1
-** bitflags 2.13.1 - https://crates.io/crates/bitflags/2.13.1
-** bytes-utils 0.1.4 - https://crates.io/crates/bytes-utils/0.1.4
-** cfg-if 1.0.4 - https://crates.io/crates/cfg-if/1.0.4
-** core-foundation 0.10.1 - https://crates.io/crates/core-foundation/0.10.1
-** core-foundation-sys 0.8.7 - https://crates.io/crates/core-foundation-sys/0.8.7
-** der-parser 10.0.0 - https://crates.io/crates/der-parser/10.0.0
-** displaydoc 0.2.7 - https://crates.io/crates/displaydoc/0.2.7
-** either 1.18.0 - https://crates.io/crates/either/1.18.0
-** equivalent 1.0.2 - https://crates.io/crates/equivalent/1.0.2
-** errno 0.3.14 - https://crates.io/crates/errno/0.3.14
-** fastrand 2.5.0 - https://crates.io/crates/fastrand/2.5.0
-** fnv 1.0.7 - https://crates.io/crates/fnv/1.0.7
-** form_urlencoded 1.2.2 - https://crates.io/crates/form_urlencoded/1.2.2
-** hashbrown 0.17.1 - https://crates.io/crates/hashbrown/0.17.1
-** httparse 1.10.1 - https://crates.io/crates/httparse/1.10.1
-** hyper-rustls 0.27.9 - https://crates.io/crates/hyper-rustls/0.27.9
-** idna 1.1.0 - https://crates.io/crates/idna/1.1.0
-** idna_adapter 1.2.2 - https://crates.io/crates/idna_adapter/1.2.2
-** indexmap 2.14.2 - https://crates.io/crates/indexmap/2.14.2
-** lazy_static 1.5.0 - https://crates.io/crates/lazy_static/1.5.0
-** linux-raw-sys 0.12.1 - https://crates.io/crates/linux-raw-sys/0.12.1
-** log 0.4.34 - https://crates.io/crates/log/0.4.34
-** num-bigint 0.4.8 - https://crates.io/crates/num-bigint/0.4.8
-** num-integer 0.1.47 - https://crates.io/crates/num-integer/0.1.47
-** num-traits 0.2.19 - https://crates.io/crates/num-traits/0.2.19
-** oid-registry 0.8.1 - https://crates.io/crates/oid-registry/0.8.1
-** once_cell 1.21.4 - https://crates.io/crates/once_cell/1.21.4
-** openssl-probe 0.2.1 - https://crates.io/crates/openssl-probe/0.2.1
-** percent-encoding 2.3.2 - https://crates.io/crates/percent-encoding/2.3.2
-** regex-automata 0.4.18 - https://crates.io/crates/regex-automata/0.4.18
-** regex-lite 0.1.9 - https://crates.io/crates/regex-lite/0.1.9
-** regex-syntax 0.8.11 - https://crates.io/crates/regex-syntax/0.8.11
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
-** rusticata-macros 4.1.0 - https://crates.io/crates/rusticata-macros/4.1.0
-** rustix 1.1.4 - https://crates.io/crates/rustix/1.1.4
-** rustls 0.23.46 - https://crates.io/crates/rustls/0.23.46
-** rustls-native-certs 0.8.4 - https://crates.io/crates/rustls-native-certs/0.8.4
-** rustls-pemfile 2.2.0 - https://crates.io/crates/rustls-pemfile/2.2.0
-** security-framework 3.7.0 - https://crates.io/crates/security-framework/3.7.0
-** security-framework-sys 2.17.0 - https://crates.io/crates/security-framework-sys/2.17.0
-** signal-hook-registry 1.4.8 - https://crates.io/crates/signal-hook-registry/1.4.8
-** smallvec 1.16.0 - https://crates.io/crates/smallvec/1.16.0
-** socket2 0.6.5 - https://crates.io/crates/socket2/0.6.5
-** stable_deref_trait 1.2.1 - https://crates.io/crates/stable_deref_trait/1.2.1
-** tempfile 3.27.0 - https://crates.io/crates/tempfile/3.27.0
-** thread_local 1.1.10 - https://crates.io/crates/thread_local/1.1.10
-** url 2.5.8 - https://crates.io/crates/url/2.5.8
-** uuid 1.26.0 - https://crates.io/crates/uuid/1.26.0
-** x509-parser 0.18.1 - https://crates.io/crates/x509-parser/0.18.1
-** xmlparser 0.13.6 - https://crates.io/crates/xmlparser/0.13.6
-** yasna 0.5.2 - https://crates.io/crates/yasna/0.5.2
+** arc-swap - https://crates.io/crates/arc-swap
+** asn1-rs - https://crates.io/crates/asn1-rs
+** asn1-rs-derive - https://crates.io/crates/asn1-rs-derive
+** asn1-rs-impl - https://crates.io/crates/asn1-rs-impl
+** atomic-waker - https://crates.io/crates/atomic-waker
+** base64 - https://crates.io/crates/base64
+** bitflags - https://crates.io/crates/bitflags
+** bytes-utils - https://crates.io/crates/bytes-utils
+** cfg-if - https://crates.io/crates/cfg-if
+** core-foundation - https://crates.io/crates/core-foundation
+** core-foundation-sys - https://crates.io/crates/core-foundation-sys
+** der-parser - https://crates.io/crates/der-parser
+** displaydoc - https://crates.io/crates/displaydoc
+** either - https://crates.io/crates/either
+** equivalent - https://crates.io/crates/equivalent
+** errno - https://crates.io/crates/errno
+** fastrand - https://crates.io/crates/fastrand
+** fnv - https://crates.io/crates/fnv
+** form_urlencoded - https://crates.io/crates/form_urlencoded
+** hashbrown - https://crates.io/crates/hashbrown
+** httparse - https://crates.io/crates/httparse
+** hyper-rustls - https://crates.io/crates/hyper-rustls
+** idna - https://crates.io/crates/idna
+** idna_adapter - https://crates.io/crates/idna_adapter
+** indexmap - https://crates.io/crates/indexmap
+** lazy_static - https://crates.io/crates/lazy_static
+** linux-raw-sys - https://crates.io/crates/linux-raw-sys
+** log - https://crates.io/crates/log
+** num-bigint - https://crates.io/crates/num-bigint
+** num-integer - https://crates.io/crates/num-integer
+** num-traits - https://crates.io/crates/num-traits
+** oid-registry - https://crates.io/crates/oid-registry
+** once_cell - https://crates.io/crates/once_cell
+** openssl-probe - https://crates.io/crates/openssl-probe
+** percent-encoding - https://crates.io/crates/percent-encoding
+** regex-automata - https://crates.io/crates/regex-automata
+** regex-lite - https://crates.io/crates/regex-lite
+** regex-syntax - https://crates.io/crates/regex-syntax
+** ring - https://crates.io/crates/ring
+** rusticata-macros - https://crates.io/crates/rusticata-macros
+** rustix - https://crates.io/crates/rustix
+** rustls - https://crates.io/crates/rustls
+** rustls-native-certs - https://crates.io/crates/rustls-native-certs
+** rustls-pemfile - https://crates.io/crates/rustls-pemfile
+** security-framework - https://crates.io/crates/security-framework
+** security-framework-sys - https://crates.io/crates/security-framework-sys
+** signal-hook-registry - https://crates.io/crates/signal-hook-registry
+** smallvec - https://crates.io/crates/smallvec
+** socket2 - https://crates.io/crates/socket2
+** stable_deref_trait - https://crates.io/crates/stable_deref_trait
+** tempfile - https://crates.io/crates/tempfile
+** thread_local - https://crates.io/crates/thread_local
+** url - https://crates.io/crates/url
+** uuid - https://crates.io/crates/uuid
+** x509-parser - https://crates.io/crates/x509-parser
+** xmlparser - https://crates.io/crates/xmlparser
+** yasna - https://crates.io/crates/yasna
 
                               Apache License
                         Version 2.0, January 2004
@@ -590,8 +585,8 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** arc-swap 1.9.2 - https://crates.io/crates/arc-swap/1.9.2
-** bytes-utils 0.1.4 - https://crates.io/crates/bytes-utils/0.1.4
+** arc-swap - https://crates.io/crates/arc-swap
+** bytes-utils - https://crates.io/crates/bytes-utils
 
 Copyright (c) 2017 arc-swap developers
 
@@ -619,13 +614,13 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** asn1-rs 0.7.2 - https://crates.io/crates/asn1-rs/0.7.2
-** asn1-rs-derive 0.6.0 - https://crates.io/crates/asn1-rs-derive/0.6.0
-** asn1-rs-impl 0.2.0 - https://crates.io/crates/asn1-rs-impl/0.2.0
-** der-parser 10.0.0 - https://crates.io/crates/der-parser/10.0.0
-** oid-registry 0.8.1 - https://crates.io/crates/oid-registry/0.8.1
-** rusticata-macros 4.1.0 - https://crates.io/crates/rusticata-macros/4.1.0
-** x509-parser 0.18.1 - https://crates.io/crates/x509-parser/0.18.1
+** asn1-rs - https://crates.io/crates/asn1-rs
+** asn1-rs-derive - https://crates.io/crates/asn1-rs-derive
+** asn1-rs-impl - https://crates.io/crates/asn1-rs-impl
+** der-parser - https://crates.io/crates/der-parser
+** oid-registry - https://crates.io/crates/oid-registry
+** rusticata-macros - https://crates.io/crates/rusticata-macros
+** x509-parser - https://crates.io/crates/x509-parser
 
 Copyright (c) 2017 Pierre Chifflier
 
@@ -653,25 +648,24 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** atomic-waker 1.1.2 - https://crates.io/crates/atomic-waker/1.1.2
-** displaydoc 0.2.7 - https://crates.io/crates/displaydoc/0.2.7
-** fastrand 2.5.0 - https://crates.io/crates/fastrand/2.5.0
-** itoa 1.0.18 - https://crates.io/crates/itoa/1.0.18
-** linux-raw-sys 0.12.1 - https://crates.io/crates/linux-raw-sys/0.12.1
-** minimal-lexical 0.2.1 - https://crates.io/crates/minimal-lexical/0.2.1
-** once_cell 1.21.4 - https://crates.io/crates/once_cell/1.21.4
-** pin-project-lite 0.2.17 - https://crates.io/crates/pin-project-lite/0.2.17
-** proc-macro2 1.0.107 - https://crates.io/crates/proc-macro2/1.0.107
-** quote 1.0.47 - https://crates.io/crates/quote/1.0.47
-** rustix 1.1.4 - https://crates.io/crates/rustix/1.1.4
-** rustversion 1.0.23 - https://crates.io/crates/rustversion/1.0.23
-** serde 1.0.229 - https://crates.io/crates/serde/1.0.229
-** serde_core 1.0.229 - https://crates.io/crates/serde_core/1.0.229
-** syn 2.0.119 - https://crates.io/crates/syn/2.0.119
-** syn 3.0.5 - https://crates.io/crates/syn/3.0.5
-** thiserror 2.0.20 - https://crates.io/crates/thiserror/2.0.20
-** thiserror-impl 2.0.20 - https://crates.io/crates/thiserror-impl/2.0.20
-** unicode-ident 1.0.24 - https://crates.io/crates/unicode-ident/1.0.24
+** atomic-waker - https://crates.io/crates/atomic-waker
+** displaydoc - https://crates.io/crates/displaydoc
+** fastrand - https://crates.io/crates/fastrand
+** itoa - https://crates.io/crates/itoa
+** linux-raw-sys - https://crates.io/crates/linux-raw-sys
+** minimal-lexical - https://crates.io/crates/minimal-lexical
+** once_cell - https://crates.io/crates/once_cell
+** pin-project-lite - https://crates.io/crates/pin-project-lite
+** proc-macro2 - https://crates.io/crates/proc-macro2
+** quote - https://crates.io/crates/quote
+** rustix - https://crates.io/crates/rustix
+** rustversion - https://crates.io/crates/rustversion
+** serde - https://crates.io/crates/serde
+** serde_core - https://crates.io/crates/serde_core
+** syn - https://crates.io/crates/syn
+** thiserror - https://crates.io/crates/thiserror
+** thiserror-impl - https://crates.io/crates/thiserror-impl
+** unicode-ident - https://crates.io/crates/unicode-ident
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -697,7 +691,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** atomic-waker 1.1.2 - https://crates.io/crates/atomic-waker/1.1.2
+** atomic-waker - https://crates.io/crates/atomic-waker
 
 ===============================================================================
 
@@ -745,23 +739,23 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** aws-config 1.12.0 - https://crates.io/crates/aws-config/1.12.0
-** aws-credential-types 1.3.0 - https://crates.io/crates/aws-credential-types/1.3.0
-** aws-runtime 1.10.0 - https://crates.io/crates/aws-runtime/1.10.0
-** aws-sigv4 1.6.0 - https://crates.io/crates/aws-sigv4/1.6.0
-** aws-smithy-async 1.3.0 - https://crates.io/crates/aws-smithy-async/1.3.0
-** aws-smithy-http 0.64.1 - https://crates.io/crates/aws-smithy-http/0.64.1
-** aws-smithy-http-client 1.5.0 - https://crates.io/crates/aws-smithy-http-client/1.5.0
-** aws-smithy-json 0.63.1 - https://crates.io/crates/aws-smithy-json/0.63.1
-** aws-smithy-observability 0.3.0 - https://crates.io/crates/aws-smithy-observability/0.3.0
-** aws-smithy-query 0.62.0 - https://crates.io/crates/aws-smithy-query/0.62.0
-** aws-smithy-runtime 1.16.0 - https://crates.io/crates/aws-smithy-runtime/1.16.0
-** aws-smithy-runtime-api 1.19.0 - https://crates.io/crates/aws-smithy-runtime-api/1.19.0
-** aws-smithy-runtime-api-macros 1.1.0 - https://crates.io/crates/aws-smithy-runtime-api-macros/1.1.0
-** aws-smithy-schema 0.2.1 - https://crates.io/crates/aws-smithy-schema/0.2.1
-** aws-smithy-types 1.8.1 - https://crates.io/crates/aws-smithy-types/1.8.1
-** aws-smithy-xml 0.62.0 - https://crates.io/crates/aws-smithy-xml/0.62.0
-** aws-types 1.6.0 - https://crates.io/crates/aws-types/1.6.0
+** aws-config - https://crates.io/crates/aws-config
+** aws-credential-types - https://crates.io/crates/aws-credential-types
+** aws-runtime - https://crates.io/crates/aws-runtime
+** aws-sigv4 - https://crates.io/crates/aws-sigv4
+** aws-smithy-async - https://crates.io/crates/aws-smithy-async
+** aws-smithy-http - https://crates.io/crates/aws-smithy-http
+** aws-smithy-http-client - https://crates.io/crates/aws-smithy-http-client
+** aws-smithy-json - https://crates.io/crates/aws-smithy-json
+** aws-smithy-observability - https://crates.io/crates/aws-smithy-observability
+** aws-smithy-query - https://crates.io/crates/aws-smithy-query
+** aws-smithy-runtime - https://crates.io/crates/aws-smithy-runtime
+** aws-smithy-runtime-api - https://crates.io/crates/aws-smithy-runtime-api
+** aws-smithy-runtime-api-macros - https://crates.io/crates/aws-smithy-runtime-api-macros
+** aws-smithy-schema - https://crates.io/crates/aws-smithy-schema
+** aws-smithy-types - https://crates.io/crates/aws-smithy-types
+** aws-smithy-xml - https://crates.io/crates/aws-smithy-xml
+** aws-types - https://crates.io/crates/aws-types
 
                                  Apache License
                            Version 2.0, January 2004
@@ -938,7 +932,7 @@ DEALINGS IN THE SOFTWARE.
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
 
-** aws-lc-rs 1.18.1 - https://crates.io/crates/aws-lc-rs/1.18.1
+** aws-lc-rs - https://crates.io/crates/aws-lc-rs
 
 SPDX-License-Identifier: ISC AND (Apache-2.0 OR ISC)
 
@@ -1143,7 +1137,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-** aws-lc-sys 0.45.0 - https://crates.io/crates/aws-lc-sys/0.45.0
+** aws-lc-sys - https://crates.io/crates/aws-lc-sys
 
 AWS Libcrypto (AWS-LC)
 
@@ -1462,7 +1456,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** aws-lc-sys 0.45.0 - https://crates.io/crates/aws-lc-sys/0.45.0
+** aws-lc-sys - https://crates.io/crates/aws-lc-sys
 
 The MIT License (MIT)
 
@@ -1487,9 +1481,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** aws-sdk-sso 1.109.0 - https://crates.io/crates/aws-sdk-sso/1.109.0
-** aws-sdk-ssooidc 1.111.0 - https://crates.io/crates/aws-sdk-ssooidc/1.111.0
-** aws-sdk-sts 1.114.0 - https://crates.io/crates/aws-sdk-sts/1.114.0
+** aws-sdk-sso - https://crates.io/crates/aws-sdk-sso
+** aws-sdk-ssooidc - https://crates.io/crates/aws-sdk-ssooidc
+** aws-sdk-sts - https://crates.io/crates/aws-sdk-sts
 
                                 Apache License
                            Version 2.0, January 2004
@@ -1693,7 +1687,7 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** base64 0.22.1 - https://crates.io/crates/base64/0.22.1
+** base64 - https://crates.io/crates/base64
 
 The MIT License (MIT)
 
@@ -1717,8 +1711,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** base64-simd 0.8.0 - https://crates.io/crates/base64-simd/0.8.0
-** vsimd 0.8.0 - https://crates.io/crates/vsimd/0.8.0
+** base64-simd - https://crates.io/crates/base64-simd
+** vsimd - https://crates.io/crates/vsimd
 
 MIT License
 
@@ -1742,7 +1736,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** base64ct 1.8.3 - https://crates.io/crates/base64ct/1.8.3
+** base64ct - https://crates.io/crates/base64ct
 
 Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
 Copyright (c) 2021-2025 The RustCrypto Project Developers
@@ -1771,14 +1765,14 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** bitflags 2.13.1 - https://crates.io/crates/bitflags/2.13.1
-** log 0.4.34 - https://crates.io/crates/log/0.4.34
-** num-bigint 0.4.8 - https://crates.io/crates/num-bigint/0.4.8
-** num-integer 0.1.47 - https://crates.io/crates/num-integer/0.1.47
-** num-traits 0.2.19 - https://crates.io/crates/num-traits/0.2.19
-** regex-automata 0.4.18 - https://crates.io/crates/regex-automata/0.4.18
-** regex-lite 0.1.9 - https://crates.io/crates/regex-lite/0.1.9
-** regex-syntax 0.8.11 - https://crates.io/crates/regex-syntax/0.8.11
+** bitflags - https://crates.io/crates/bitflags
+** log - https://crates.io/crates/log
+** num-bigint - https://crates.io/crates/num-bigint
+** num-integer - https://crates.io/crates/num-integer
+** num-traits - https://crates.io/crates/num-traits
+** regex-automata - https://crates.io/crates/regex-automata
+** regex-lite - https://crates.io/crates/regex-lite
+** regex-syntax - https://crates.io/crates/regex-syntax
 
 Copyright (c) 2014 The Rust Project Developers
 
@@ -1806,7 +1800,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** block-buffer 0.10.4 - https://crates.io/crates/block-buffer/0.10.4
+** block-buffer - https://crates.io/crates/block-buffer
 
 Copyright (c) 2018-2019 The RustCrypto Project Developers
 
@@ -1834,8 +1828,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** block-buffer 0.12.1 - https://crates.io/crates/block-buffer/0.12.1
-** block-padding 0.4.2 - https://crates.io/crates/block-padding/0.4.2
+** block-buffer - https://crates.io/crates/block-buffer
+** block-padding - https://crates.io/crates/block-padding
 
 Copyright (c) 2018-2025 The RustCrypto Project Developers
 
@@ -1863,7 +1857,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** bytes 1.12.1 - https://crates.io/crates/bytes/1.12.1
+** bytes - https://crates.io/crates/bytes
 
 Copyright (c) 2018 Carl Lerche
 
@@ -1891,8 +1885,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cbc 0.2.1 - https://crates.io/crates/cbc/0.2.1
-** ctr 0.10.1 - https://crates.io/crates/ctr/0.10.1
+** cbc - https://crates.io/crates/cbc
+** ctr - https://crates.io/crates/ctr
 
 Copyright (c) 2018-2022 RustCrypto Developers
 Copyright (c) 2018 Artyom Pavlov
@@ -1921,9 +1915,9 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cfg-if 1.0.4 - https://crates.io/crates/cfg-if/1.0.4
-** openssl-probe 0.2.1 - https://crates.io/crates/openssl-probe/0.2.1
-** socket2 0.6.5 - https://crates.io/crates/socket2/0.6.5
+** cfg-if - https://crates.io/crates/cfg-if
+** openssl-probe - https://crates.io/crates/openssl-probe
+** socket2 - https://crates.io/crates/socket2
 
 Copyright (c) 2014 Alex Crichton
 
@@ -1951,7 +1945,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cipher 0.5.2 - https://crates.io/crates/cipher/0.5.2
+** cipher - https://crates.io/crates/cipher
 
 Copyright (c) 2016-2025 RustCrypto Developers
 
@@ -1979,12 +1973,12 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cmov 0.5.4 - https://crates.io/crates/cmov/0.5.4
-** ctutils 0.4.2 - https://crates.io/crates/ctutils/0.4.2
-** flagset 0.4.7 - https://crates.io/crates/flagset/0.4.7
-** p12-keystore 0.3.1 - https://crates.io/crates/p12-keystore/0.3.1
-** utf8_iter 1.0.4 - https://crates.io/crates/utf8_iter/1.0.4
-** zeroize 1.9.0 - https://crates.io/crates/zeroize/1.9.0
+** cmov - https://crates.io/crates/cmov
+** ctutils - https://crates.io/crates/ctutils
+** flagset - https://crates.io/crates/flagset
+** p12-keystore - https://crates.io/crates/p12-keystore
+** utf8_iter - https://crates.io/crates/utf8_iter
+** zeroize - https://crates.io/crates/zeroize
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2188,8 +2182,8 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** cmov 0.5.4 - https://crates.io/crates/cmov/0.5.4
-** hybrid-array 0.4.14 - https://crates.io/crates/hybrid-array/0.4.14
+** cmov - https://crates.io/crates/cmov
+** hybrid-array - https://crates.io/crates/hybrid-array
 
 Copyright (c) 2022-2026 The RustCrypto Project Developers
 
@@ -2217,9 +2211,9 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cms 0.3.0-pre.1 - https://crates.io/crates/cms/0.3.0-pre.1
-** cpufeatures 0.2.17 - https://crates.io/crates/cpufeatures/0.2.17
-** der_derive 0.8.0 - https://crates.io/crates/der_derive/0.8.0
+** cms - https://crates.io/crates/cms
+** cpufeatures - https://crates.io/crates/cpufeatures
+** der_derive - https://crates.io/crates/der_derive
 
 Copyright (c) 2020-2025 The RustCrypto Project Developers
 
@@ -2247,10 +2241,10 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** const-oid 0.10.2 - https://crates.io/crates/const-oid/0.10.2
-** cpufeatures 0.3.1 - https://crates.io/crates/cpufeatures/0.3.1
-** der 0.8.2 - https://crates.io/crates/der/0.8.2
-** pkcs8 0.11.0 - https://crates.io/crates/pkcs8/0.11.0
+** const-oid - https://crates.io/crates/const-oid
+** cpufeatures - https://crates.io/crates/cpufeatures
+** der - https://crates.io/crates/der
+** pkcs8 - https://crates.io/crates/pkcs8
 
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
@@ -2278,8 +2272,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** core-foundation 0.10.1 - https://crates.io/crates/core-foundation/0.10.1
-** core-foundation-sys 0.8.7 - https://crates.io/crates/core-foundation-sys/0.8.7
+** core-foundation - https://crates.io/crates/core-foundation
+** core-foundation-sys - https://crates.io/crates/core-foundation-sys
 
 Copyright (c) 2012-2013 Mozilla Foundation
 
@@ -2307,7 +2301,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** cpubits 0.1.1 - https://crates.io/crates/cpubits/0.1.1
+** cpubits - https://crates.io/crates/cpubits
 
 Copyright (c) 2023-2026 The RustCrypto Project Developers
 
@@ -2335,7 +2329,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** crypto-common 0.1.7 - https://crates.io/crates/crypto-common/0.1.7
+** crypto-common - https://crates.io/crates/crypto-common
 
 Copyright (c) 2021 RustCrypto Developers
 
@@ -2363,7 +2357,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** crypto-common 0.2.2 - https://crates.io/crates/crypto-common/0.2.2
+** crypto-common - https://crates.io/crates/crypto-common
 
 Copyright (c) 2021-2026 RustCrypto Developers
 
@@ -2391,7 +2385,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** ctutils 0.4.2 - https://crates.io/crates/ctutils/0.4.2
+** ctutils - https://crates.io/crates/ctutils
 
 Copyright (c) 2025-2026 The RustCrypto Project Developers
 
@@ -2419,7 +2413,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** data-encoding 2.11.1 - https://crates.io/crates/data-encoding/2.11.1
+** data-encoding - https://crates.io/crates/data-encoding
 
 The MIT License (MIT)
 
@@ -2444,7 +2438,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** deranged 0.5.8 - https://crates.io/crates/deranged/0.5.8
+** deranged - https://crates.io/crates/deranged
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2648,7 +2642,7 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** deranged 0.5.8 - https://crates.io/crates/deranged/0.5.8
+** deranged - https://crates.io/crates/deranged
 
 Copyright (c) 2024 Jacob Pratt et al.
 
@@ -2670,7 +2664,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** des 0.9.0 - https://crates.io/crates/des/0.9.0
+** des - https://crates.io/crates/des
 
                               Apache License
                         Version 2.0, January 2004
@@ -2874,7 +2868,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** des 0.9.0 - https://crates.io/crates/des/0.9.0
+** des - https://crates.io/crates/des
 
 Copyright (c) 2017-2024 The RustCrypto Project Developers
 Copyright (c) 2017 Gulshan Singh, Antoni Boucher, Artyom Pavlov
@@ -2903,8 +2897,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** digest 0.10.7 - https://crates.io/crates/digest/0.10.7
-** hmac 0.13.0 - https://crates.io/crates/hmac/0.13.0
+** digest - https://crates.io/crates/digest
+** hmac - https://crates.io/crates/hmac
 
 Copyright (c) 2017 Artyom Pavlov
 
@@ -2932,7 +2926,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** digest 0.11.3 - https://crates.io/crates/digest/0.11.3
+** digest - https://crates.io/crates/digest
 
 Copyright (c) 2017-2025 RustCrypto Developers
 Copyright (c) 2017 Artyom Pavlov
@@ -2961,7 +2955,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** either 1.18.0 - https://crates.io/crates/either/1.18.0
+** either - https://crates.io/crates/either
 
 Copyright (c) 2015
 
@@ -2989,7 +2983,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** equivalent 1.0.2 - https://crates.io/crates/equivalent/1.0.2
+** equivalent - https://crates.io/crates/equivalent
 
 Copyright (c) 2016--2023
 
@@ -3017,7 +3011,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** errno 0.3.14 - https://crates.io/crates/errno/0.3.14
+** errno - https://crates.io/crates/errno
 
 Copyright (c) 2014 Chris Wong
 
@@ -3045,7 +3039,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** fnv 1.0.7 - https://crates.io/crates/fnv/1.0.7
+** fnv - https://crates.io/crates/fnv
 
 Copyright (c) 2017 Contributors
 
@@ -3073,7 +3067,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** form_urlencoded 1.2.2 - https://crates.io/crates/form_urlencoded/1.2.2
+** form_urlencoded - https://crates.io/crates/form_urlencoded
 
 Copyright (c) 2013-2016 The rust-url developers
 
@@ -3101,11 +3095,11 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** futures-channel 0.3.34 - https://crates.io/crates/futures-channel/0.3.34
-** futures-core 0.3.34 - https://crates.io/crates/futures-core/0.3.34
-** futures-sink 0.3.34 - https://crates.io/crates/futures-sink/0.3.34
-** futures-task 0.3.34 - https://crates.io/crates/futures-task/0.3.34
-** futures-util 0.3.34 - https://crates.io/crates/futures-util/0.3.34
+** futures-channel - https://crates.io/crates/futures-channel
+** futures-core - https://crates.io/crates/futures-core
+** futures-sink - https://crates.io/crates/futures-sink
+** futures-task - https://crates.io/crates/futures-task
+** futures-util - https://crates.io/crates/futures-util
 
                               Apache License
                         Version 2.0, January 2004
@@ -3310,11 +3304,11 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** futures-channel 0.3.34 - https://crates.io/crates/futures-channel/0.3.34
-** futures-core 0.3.34 - https://crates.io/crates/futures-core/0.3.34
-** futures-sink 0.3.34 - https://crates.io/crates/futures-sink/0.3.34
-** futures-task 0.3.34 - https://crates.io/crates/futures-task/0.3.34
-** futures-util 0.3.34 - https://crates.io/crates/futures-util/0.3.34
+** futures-channel - https://crates.io/crates/futures-channel
+** futures-core - https://crates.io/crates/futures-core
+** futures-sink - https://crates.io/crates/futures-sink
+** futures-task - https://crates.io/crates/futures-task
+** futures-util - https://crates.io/crates/futures-util
 
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
@@ -3343,7 +3337,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** generic-array 0.14.7 - https://crates.io/crates/generic-array/0.14.7
+** generic-array - https://crates.io/crates/generic-array
 
 The MIT License (MIT)
 
@@ -3367,8 +3361,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** getrandom 0.2.17 - https://crates.io/crates/getrandom/0.2.17
-** getrandom 0.4.3 - https://crates.io/crates/getrandom/0.4.3
+** getrandom - https://crates.io/crates/getrandom
 
                               Apache License
                         Version 2.0, January 2004
@@ -3572,7 +3565,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** getrandom 0.2.17 - https://crates.io/crates/getrandom/0.2.17
+** getrandom - https://crates.io/crates/getrandom
 
 Copyright (c) 2018-2024 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
@@ -3601,7 +3594,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** getrandom 0.4.3 - https://crates.io/crates/getrandom/0.4.3
+** getrandom - https://crates.io/crates/getrandom
 
 Copyright (c) 2018-2026 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
@@ -3630,7 +3623,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** h2 0.4.19 - https://crates.io/crates/h2/0.4.19
+** h2 - https://crates.io/crates/h2
 
 Copyright (c) 2017 h2 authors
 
@@ -3658,7 +3651,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** hashbrown 0.17.1 - https://crates.io/crates/hashbrown/0.17.1
+** hashbrown - https://crates.io/crates/hashbrown
 
 Copyright (c) 2016 Amanieu d'Antras
 
@@ -3686,7 +3679,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** hex 0.4.3 - https://crates.io/crates/hex/0.4.3
+** hex - https://crates.io/crates/hex
 
                                  Apache License
                            Version 2.0, January 2004
@@ -3890,7 +3883,7 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** hex 0.4.3 - https://crates.io/crates/hex/0.4.3
+** hex - https://crates.io/crates/hex
 
 Copyright (c) 2013-2014 The Rust Project Developers.
 Copyright (c) 2015-2020 The rust-hex Developers
@@ -3913,8 +3906,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** http 0.2.12 - https://crates.io/crates/http/0.2.12
-** http 1.5.0 - https://crates.io/crates/http/1.5.0
+** http - https://crates.io/crates/http
 
                               Apache License
                         Version 2.0, January 2004
@@ -4118,8 +4110,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** http 0.2.12 - https://crates.io/crates/http/0.2.12
-** http 1.5.0 - https://crates.io/crates/http/1.5.0
+** http - https://crates.io/crates/http
 
 Copyright (c) 2017 http-rs authors
 
@@ -4147,8 +4138,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** http-body 1.1.0 - https://crates.io/crates/http-body/1.1.0
-** http-body-util 0.1.5 - https://crates.io/crates/http-body-util/0.1.5
+** http-body - https://crates.io/crates/http-body
+** http-body-util - https://crates.io/crates/http-body-util
 
 Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
 
@@ -4176,7 +4167,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** httparse 1.10.1 - https://crates.io/crates/httparse/1.10.1
+** httparse - https://crates.io/crates/httparse
 
 Copyright (c) 2015-2025 Sean McArthur
 
@@ -4198,7 +4189,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** httpdate 1.0.3 - https://crates.io/crates/httpdate/1.0.3
+** httpdate - https://crates.io/crates/httpdate
 
 Apache License
 Version 2.0, January 2004
@@ -4402,7 +4393,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** httpdate 1.0.3 - https://crates.io/crates/httpdate/1.0.3
+** httpdate - https://crates.io/crates/httpdate
 
 Copyright (c) 2016 Pyfisch
 
@@ -4424,7 +4415,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** hyper 1.11.1 - https://crates.io/crates/hyper/1.11.1
+** hyper - https://crates.io/crates/hyper
 
 Copyright (c) 2014-2026 Sean McArthur
 
@@ -4446,10 +4437,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** hyper-rustls 0.27.9 - https://crates.io/crates/hyper-rustls/0.27.9
-** rustls 0.23.46 - https://crates.io/crates/rustls/0.23.46
-** rustls-native-certs 0.8.4 - https://crates.io/crates/rustls-native-certs/0.8.4
-** rustls-pemfile 2.2.0 - https://crates.io/crates/rustls-pemfile/2.2.0
+** hyper-rustls - https://crates.io/crates/hyper-rustls
+** rustls - https://crates.io/crates/rustls
+** rustls-native-certs - https://crates.io/crates/rustls-native-certs
+** rustls-pemfile - https://crates.io/crates/rustls-pemfile
 
 ISC License (ISC)
 Copyright (c) 2016, Joseph Birr-Pixton <jpixton@gmail.com>
@@ -4467,10 +4458,10 @@ PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
 ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-** hyper-rustls 0.27.9 - https://crates.io/crates/hyper-rustls/0.27.9
-** rustls 0.23.46 - https://crates.io/crates/rustls/0.23.46
-** rustls-native-certs 0.8.4 - https://crates.io/crates/rustls-native-certs/0.8.4
-** rustls-pemfile 2.2.0 - https://crates.io/crates/rustls-pemfile/2.2.0
+** hyper-rustls - https://crates.io/crates/hyper-rustls
+** rustls - https://crates.io/crates/rustls
+** rustls-native-certs - https://crates.io/crates/rustls-native-certs
+** rustls-pemfile - https://crates.io/crates/rustls-pemfile
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -4498,7 +4489,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** hyper-util 0.1.20 - https://crates.io/crates/hyper-util/0.1.20
+** hyper-util - https://crates.io/crates/hyper-util
 
 Copyright (c) 2023-2025 Sean McArthur
 
@@ -4520,24 +4511,24 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** icu_collections 2.3.0 - https://crates.io/crates/icu_collections/2.3.0
-** icu_locale_core 2.3.0 - https://crates.io/crates/icu_locale_core/2.3.0
-** icu_normalizer 2.3.0 - https://crates.io/crates/icu_normalizer/2.3.0
-** icu_normalizer_data 2.3.0 - https://crates.io/crates/icu_normalizer_data/2.3.0
-** icu_properties 2.3.0 - https://crates.io/crates/icu_properties/2.3.0
-** icu_properties_data 2.3.0 - https://crates.io/crates/icu_properties_data/2.3.0
-** icu_provider 2.3.1 - https://crates.io/crates/icu_provider/2.3.1
-** litemap 0.8.3 - https://crates.io/crates/litemap/0.8.3
-** potential_utf 0.1.6 - https://crates.io/crates/potential_utf/0.1.6
-** tinystr 0.8.4 - https://crates.io/crates/tinystr/0.8.4
-** writeable 0.6.4 - https://crates.io/crates/writeable/0.6.4
-** yoke 0.8.3 - https://crates.io/crates/yoke/0.8.3
-** yoke-derive 0.8.2 - https://crates.io/crates/yoke-derive/0.8.2
-** zerofrom 0.1.8 - https://crates.io/crates/zerofrom/0.1.8
-** zerofrom-derive 0.1.7 - https://crates.io/crates/zerofrom-derive/0.1.7
-** zerotrie 0.2.5 - https://crates.io/crates/zerotrie/0.2.5
-** zerovec 0.11.8 - https://crates.io/crates/zerovec/0.11.8
-** zerovec-derive 0.11.6 - https://crates.io/crates/zerovec-derive/0.11.6
+** icu_collections - https://crates.io/crates/icu_collections
+** icu_locale_core - https://crates.io/crates/icu_locale_core
+** icu_normalizer - https://crates.io/crates/icu_normalizer
+** icu_normalizer_data - https://crates.io/crates/icu_normalizer_data
+** icu_properties - https://crates.io/crates/icu_properties
+** icu_properties_data - https://crates.io/crates/icu_properties_data
+** icu_provider - https://crates.io/crates/icu_provider
+** litemap - https://crates.io/crates/litemap
+** potential_utf - https://crates.io/crates/potential_utf
+** tinystr - https://crates.io/crates/tinystr
+** writeable - https://crates.io/crates/writeable
+** yoke - https://crates.io/crates/yoke
+** yoke-derive - https://crates.io/crates/yoke-derive
+** zerofrom - https://crates.io/crates/zerofrom
+** zerofrom-derive - https://crates.io/crates/zerofrom-derive
+** zerotrie - https://crates.io/crates/zerotrie
+** zerovec - https://crates.io/crates/zerovec
+** zerovec-derive - https://crates.io/crates/zerovec-derive
 
 UNICODE LICENSE V3
 
@@ -4586,9 +4577,9 @@ SPDX-License-Identifier: Unicode-3.0
 Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
-** idna 1.1.0 - https://crates.io/crates/idna/1.1.0
-** percent-encoding 2.3.2 - https://crates.io/crates/percent-encoding/2.3.2
-** url 2.5.8 - https://crates.io/crates/url/2.5.8
+** idna - https://crates.io/crates/idna
+** percent-encoding - https://crates.io/crates/percent-encoding
+** url - https://crates.io/crates/url
 
 Copyright (c) 2013-2025 The rust-url developers
 
@@ -4616,7 +4607,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** idna_adapter 1.2.2 - https://crates.io/crates/idna_adapter/1.2.2
+** idna_adapter - https://crates.io/crates/idna_adapter
 
 Copyright (c) The rust-url developers
 
@@ -4644,7 +4635,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** indexmap 2.14.2 - https://crates.io/crates/indexmap/2.14.2
+** indexmap - https://crates.io/crates/indexmap
 
 Copyright (c) 2016--2017
 
@@ -4672,7 +4663,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** inout 0.2.2 - https://crates.io/crates/inout/0.2.2
+** inout - https://crates.io/crates/inout
 
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
@@ -4701,7 +4692,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** ipnet 2.12.2 - https://crates.io/crates/ipnet/2.12.2
+** ipnet - https://crates.io/crates/ipnet
 
                                  Apache License
                            Version 2.0, January 2004
@@ -4905,7 +4896,7 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** ipnet 2.12.2 - https://crates.io/crates/ipnet/2.12.2
+** ipnet - https://crates.io/crates/ipnet
 
 Copyright 2017 Juniper Networks, Inc.
 
@@ -4915,20 +4906,19 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** itoa 1.0.18 - https://crates.io/crates/itoa/1.0.18
-** libc 0.2.189 - https://crates.io/crates/libc/0.2.189
-** proc-macro2 1.0.107 - https://crates.io/crates/proc-macro2/1.0.107
-** quote 1.0.47 - https://crates.io/crates/quote/1.0.47
-** rustversion 1.0.23 - https://crates.io/crates/rustversion/1.0.23
-** ryu 1.0.23 - https://crates.io/crates/ryu/1.0.23
-** serde 1.0.229 - https://crates.io/crates/serde/1.0.229
-** serde_core 1.0.229 - https://crates.io/crates/serde_core/1.0.229
-** serde_urlencoded 0.7.1 - https://crates.io/crates/serde_urlencoded/0.7.1
-** syn 2.0.119 - https://crates.io/crates/syn/2.0.119
-** syn 3.0.5 - https://crates.io/crates/syn/3.0.5
-** thiserror 2.0.20 - https://crates.io/crates/thiserror/2.0.20
-** thiserror-impl 2.0.20 - https://crates.io/crates/thiserror-impl/2.0.20
-** unicode-ident 1.0.24 - https://crates.io/crates/unicode-ident/1.0.24
+** itoa - https://crates.io/crates/itoa
+** libc - https://crates.io/crates/libc
+** proc-macro2 - https://crates.io/crates/proc-macro2
+** quote - https://crates.io/crates/quote
+** rustversion - https://crates.io/crates/rustversion
+** ryu - https://crates.io/crates/ryu
+** serde - https://crates.io/crates/serde
+** serde_core - https://crates.io/crates/serde_core
+** serde_urlencoded - https://crates.io/crates/serde_urlencoded
+** syn - https://crates.io/crates/syn
+** thiserror - https://crates.io/crates/thiserror
+** thiserror-impl - https://crates.io/crates/thiserror-impl
+** unicode-ident - https://crates.io/crates/unicode-ident
 
                               Apache License
                         Version 2.0, January 2004
@@ -5107,7 +5097,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
 END OF TERMS AND CONDITIONS
 
-** lazy_static 1.5.0 - https://crates.io/crates/lazy_static/1.5.0
+** lazy_static - https://crates.io/crates/lazy_static
 
 Copyright (c) 2010 The Rust Project Developers
 
@@ -5135,7 +5125,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** libc 0.2.189 - https://crates.io/crates/libc/0.2.189
+** libc - https://crates.io/crates/libc
 
 Copyright (c) The Rust Project Developers
 
@@ -5163,7 +5153,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** linux-raw-sys 0.12.1 - https://crates.io/crates/linux-raw-sys/0.12.1
+** linux-raw-sys - https://crates.io/crates/linux-raw-sys
 
 Short version for non-lawyers:
 
@@ -5195,8 +5185,8 @@ is licensed under:
 
 at your option.
 
-** linux-raw-sys 0.12.1 - https://crates.io/crates/linux-raw-sys/0.12.1
-** rustix 1.1.4 - https://crates.io/crates/rustix/1.1.4
+** linux-raw-sys - https://crates.io/crates/linux-raw-sys
+** rustix - https://crates.io/crates/rustix
 
                                  Apache License
                            Version 2.0, January 2004
@@ -5417,7 +5407,7 @@ prospectively choose to deem waived or otherwise exclude such Section(s) of
 the License, but only in their entirety and only with respect to the Combined
 Software.
 
-** matchers 0.2.0 - https://crates.io/crates/matchers/0.2.0
+** matchers - https://crates.io/crates/matchers
 
 Copyright (c) 2019 Eliza Weisman
 
@@ -5439,13 +5429,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** memchr 2.8.3 - https://crates.io/crates/memchr/2.8.3
+** memchr - https://crates.io/crates/memchr
 
 This project is dual-licensed under the Unlicense and MIT licenses.
 
 You may use this code under the terms of either license.
 
-** memchr 2.8.3 - https://crates.io/crates/memchr/2.8.3
+** memchr - https://crates.io/crates/memchr
 
 The MIT License (MIT)
 
@@ -5469,7 +5459,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** memchr 2.8.3 - https://crates.io/crates/memchr/2.8.3
+** memchr - https://crates.io/crates/memchr
 
 This is free and unencumbered software released into the public domain.
 
@@ -5496,7 +5486,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <http://unlicense.org/>
 
-** minimal-lexical 0.2.1 - https://crates.io/crates/minimal-lexical/0.2.1
+** minimal-lexical - https://crates.io/crates/minimal-lexical
 
                               Apache License
                         Version 2.0, January 2004
@@ -5700,7 +5690,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** minimal-lexical 0.2.1 - https://crates.io/crates/minimal-lexical/0.2.1
+** minimal-lexical - https://crates.io/crates/minimal-lexical
 
 Minimal-lexical is dual licensed under the Apache 2.0 license as well as the MIT
 license. See the LICENCE-MIT and the LICENCE-APACHE files for the licenses.
@@ -5740,7 +5730,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-** mio 1.2.3 - https://crates.io/crates/mio/1.2.3
+** mio - https://crates.io/crates/mio
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
@@ -5762,7 +5752,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** nom 7.1.3 - https://crates.io/crates/nom/7.1.3
+** nom - https://crates.io/crates/nom
 
 Copyright (c) 2014-2019 Geoffroy Couprie
 
@@ -5785,7 +5775,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** nu-ansi-term 0.50.3 - https://crates.io/crates/nu-ansi-term/0.50.3
+** nu-ansi-term - https://crates.io/crates/nu-ansi-term
 
 The MIT License (MIT)
 
@@ -5810,12 +5800,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** num-conv 0.2.2 - https://crates.io/crates/num-conv/0.2.2
-** pin-project-lite 0.2.17 - https://crates.io/crates/pin-project-lite/0.2.17
-** sync_wrapper 1.0.2 - https://crates.io/crates/sync_wrapper/1.0.2
-** time 0.3.55 - https://crates.io/crates/time/0.3.55
-** time-core 0.1.9 - https://crates.io/crates/time-core/0.1.9
-** time-macros 0.2.32 - https://crates.io/crates/time-macros/0.2.32
+** num-conv - https://crates.io/crates/num-conv
+** pin-project-lite - https://crates.io/crates/pin-project-lite
+** sync_wrapper - https://crates.io/crates/sync_wrapper
+** time - https://crates.io/crates/time
+** time-core - https://crates.io/crates/time-core
+** time-macros - https://crates.io/crates/time-macros
 
                                  Apache License
                            Version 2.0, January 2004
@@ -5994,7 +5984,7 @@ SOFTWARE.
 
    END OF TERMS AND CONDITIONS
 
-** num-conv 0.2.2 - https://crates.io/crates/num-conv/0.2.2
+** num-conv - https://crates.io/crates/num-conv
 
 Copyright (c) Jacob Pratt
 
@@ -6016,7 +6006,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** outref 0.5.2 - https://crates.io/crates/outref/0.5.2
+** outref - https://crates.io/crates/outref
 
 MIT License
 
@@ -6040,7 +6030,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** p12-keystore 0.3.1 - https://crates.io/crates/p12-keystore/0.3.1
+** p12-keystore - https://crates.io/crates/p12-keystore
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -6048,7 +6038,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** pbkdf2 0.13.0 - https://crates.io/crates/pbkdf2/0.13.0
+** pbkdf2 - https://crates.io/crates/pbkdf2
 
 Copyright (c) 2017 Artyom Pavlov
 Copyright (c) 2018-2023 The RustCrypto Project Developers
@@ -6077,7 +6067,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** pem 3.0.6 - https://crates.io/crates/pem/3.0.6
+** pem - https://crates.io/crates/pem
 
 The MIT License (MIT)
 
@@ -6101,8 +6091,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** pem-rfc7468 1.0.0 - https://crates.io/crates/pem-rfc7468/1.0.0
-** x509-cert 0.3.0 - https://crates.io/crates/x509-cert/0.3.0
+** pem-rfc7468 - https://crates.io/crates/pem-rfc7468
+** x509-cert - https://crates.io/crates/x509-cert
 
 Copyright (c) 2021-2025 The RustCrypto Project Developers
 
@@ -6130,7 +6120,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** pin-utils 0.1.0 - https://crates.io/crates/pin-utils/0.1.0
+** pin-utils - https://crates.io/crates/pin-utils
 
                               Apache License
                         Version 2.0, January 2004
@@ -6334,7 +6324,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** pin-utils 0.1.0 - https://crates.io/crates/pin-utils/0.1.0
+** pin-utils - https://crates.io/crates/pin-utils
 
 Copyright (c) 2018 The pin-utils authors
 
@@ -6362,7 +6352,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** pkcs12 0.2.0-pre.0 - https://crates.io/crates/pkcs12/0.2.0-pre.0
+** pkcs12 - https://crates.io/crates/pkcs12
 
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 
@@ -6390,9 +6380,9 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** pkcs5 0.8.1 - https://crates.io/crates/pkcs5/0.8.1
-** scrypt 0.12.0 - https://crates.io/crates/scrypt/0.12.0
-** spki 0.8.0 - https://crates.io/crates/spki/0.8.0
+** pkcs5 - https://crates.io/crates/pkcs5
+** scrypt - https://crates.io/crates/scrypt
+** spki - https://crates.io/crates/spki
 
 Copyright (c) 2021-2026 The RustCrypto Project Developers
 
@@ -6420,7 +6410,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** powerfmt 0.2.0 - https://crates.io/crates/powerfmt/0.2.0
+** powerfmt - https://crates.io/crates/powerfmt
 
                                  Apache License
                            Version 2.0, January 2004
@@ -6624,7 +6614,7 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** powerfmt 0.2.0 - https://crates.io/crates/powerfmt/0.2.0
+** powerfmt - https://crates.io/crates/powerfmt
 
 Copyright (c) 2023 Jacob Pratt et al.
 
@@ -6646,7 +6636,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** rand 0.10.2 - https://crates.io/crates/rand/0.10.2
+** rand - https://crates.io/crates/rand
 
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
@@ -6661,7 +6651,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 The Rand project includes code from the Rust project
 published under these same licenses.
 
-** rand 0.10.2 - https://crates.io/crates/rand/0.10.2
+** rand - https://crates.io/crates/rand
 
                               Apache License
                         Version 2.0, January 2004
@@ -6840,7 +6830,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
 END OF TERMS AND CONDITIONS
 
-** rand 0.10.2 - https://crates.io/crates/rand/0.10.2
+** rand - https://crates.io/crates/rand
 
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
@@ -6869,7 +6859,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** rand_core 0.10.1 - https://crates.io/crates/rand_core/0.10.1
+** rand_core - https://crates.io/crates/rand_core
 
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
@@ -6881,7 +6871,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
-** rand_core 0.10.1 - https://crates.io/crates/rand_core/0.10.1
+** rand_core - https://crates.io/crates/rand_core
 
                               Apache License
                         Version 2.0, January 2004
@@ -7071,7 +7061,7 @@ APPENDIX: How to apply the Apache License to your work.
    same "printed page" as the copyright notice for easier
    identification within third-party archives.
 
-** rand_core 0.10.1 - https://crates.io/crates/rand_core/0.10.1
+** rand_core - https://crates.io/crates/rand_core
 
 Copyright (c) 2018-2026 The Rand Project Developers
 
@@ -7099,7 +7089,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** rc2 0.9.0 - https://crates.io/crates/rc2/0.9.0
+** rc2 - https://crates.io/crates/rc2
 
                                  Apache License
                            Version 2.0, January 2004
@@ -7303,7 +7293,7 @@ DEALINGS IN THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** rc2 0.9.0 - https://crates.io/crates/rc2/0.9.0
+** rc2 - https://crates.io/crates/rc2
 
 Copyright (c) 2017-2024 The RustCrypto Project Developers
 Copyright (c) 2017 Damian Czaja
@@ -7332,7 +7322,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** rcgen 0.13.2 - https://crates.io/crates/rcgen/0.13.2
+** rcgen - https://crates.io/crates/rcgen
 
 Copyright (c) 2019-2022 est31 <MTest31@outlook.com> and contributors
 
@@ -7549,7 +7539,7 @@ Apache License, version 2.0
 
    END OF TERMS AND CONDITIONS
 
-** regex-syntax 0.8.11 - https://crates.io/crates/regex-syntax/0.8.11
+** regex-syntax - https://crates.io/crates/regex-syntax
 
 UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
 
@@ -7609,7 +7599,7 @@ shall not be used in advertising or otherwise to promote the sale,
 use or other dealings in these Data Files or Software without prior
 written authorization of the copyright holder.
 
-** reqwest 0.12.28 - https://crates.io/crates/reqwest/0.12.28
+** reqwest - https://crates.io/crates/reqwest
 
                               Apache License
                         Version 2.0, January 2004
@@ -7813,7 +7803,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** reqwest 0.12.28 - https://crates.io/crates/reqwest/0.12.28
+** reqwest - https://crates.io/crates/reqwest
 
 Copyright (c) 2016-2025 Sean McArthur
 
@@ -7835,7 +7825,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
+** ring - https://crates.io/crates/ring
 
 *ring* uses an "ISC" license, like BoringSSL used to use, for new code
 files. See LICENSE-other-bits for the text of that license.
@@ -7847,7 +7837,7 @@ license. In each case, the license info is at the top of the file.
 See src/polyfill/once_cell/LICENSE-APACHE and src/polyfill/once_cell/LICENSE-MIT
 for the license to code that was sourced from the once_cell project.
 
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
+** ring - https://crates.io/crates/ring
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8121,7 +8111,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
+** ring - https://crates.io/crates/ring
 
 Copyright 2015-2025 Brian Smith.
 
@@ -8137,7 +8127,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION
 OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
+** ring - https://crates.io/crates/ring
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -8163,7 +8153,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** ring 0.17.14 - https://crates.io/crates/ring/0.17.14
+** ring - https://crates.io/crates/ring
 
 The Apache License, Version 2.0 (Apache-2.0)
 
@@ -8181,7 +8171,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** rustix 1.1.4 - https://crates.io/crates/rustix/1.1.4
+** rustix - https://crates.io/crates/rustix
 
 Short version for non-lawyers:
 
@@ -8213,7 +8203,7 @@ is licensed under:
 
 at your option.
 
-** rustls-native-certs 0.8.4 - https://crates.io/crates/rustls-native-certs/0.8.4
+** rustls-native-certs - https://crates.io/crates/rustls-native-certs
 
 Rustls is distributed under the following three licenses:
 
@@ -8225,7 +8215,7 @@ These are included as LICENSE-APACHE, LICENSE-MIT and LICENSE-ISC
 respectively.  You may use this software under the terms of any
 of these licenses, at your option.
 
-** rustls-pemfile 2.2.0 - https://crates.io/crates/rustls-pemfile/2.2.0
+** rustls-pemfile - https://crates.io/crates/rustls-pemfile
 
 rustls-pemfile is distributed under the following three licenses:
 
@@ -8237,7 +8227,7 @@ These are included as LICENSE-APACHE, LICENSE-MIT and LICENSE-ISC
 respectively.  You may use this software under the terms of any
 of these licenses, at your option.
 
-** rustls-pki-types 1.15.1 - https://crates.io/crates/rustls-pki-types/1.15.1
+** rustls-pki-types - https://crates.io/crates/rustls-pki-types
 
                               Apache License
                         Version 2.0, January 2004
@@ -8441,7 +8431,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** rustls-pki-types 1.15.1 - https://crates.io/crates/rustls-pki-types/1.15.1
+** rustls-pki-types - https://crates.io/crates/rustls-pki-types
 
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
 
@@ -8469,7 +8459,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** rustls-webpki 0.103.15 - https://crates.io/crates/rustls-webpki/0.103.15
+** rustls-webpki - https://crates.io/crates/rustls-webpki
 
 Except as otherwise noted, this project is licensed under the following
 (ISC-style) terms:
@@ -8491,7 +8481,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 The files under third-party/chromium are licensed as described in
 third-party/chromium/LICENSE.
 
-** ryu 1.0.23 - https://crates.io/crates/ryu/1.0.23
+** ryu - https://crates.io/crates/ryu
 
 Boost Software License - Version 1.0 - August 17th, 2003
 
@@ -8517,7 +8507,7 @@ FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** salsa20 0.11.0 - https://crates.io/crates/salsa20/0.11.0
+** salsa20 - https://crates.io/crates/salsa20
 
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 Copyright (c) 2019 Eric McCorkle
@@ -8546,7 +8536,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** schannel 0.1.29 - https://crates.io/crates/schannel/0.1.29
+** schannel - https://crates.io/crates/schannel
 
 Copyright (c) 2015 steffengy
 
@@ -8556,8 +8546,8 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** security-framework 3.7.0 - https://crates.io/crates/security-framework/3.7.0
-** security-framework-sys 2.17.0 - https://crates.io/crates/security-framework-sys/2.17.0
+** security-framework - https://crates.io/crates/security-framework
+** security-framework-sys - https://crates.io/crates/security-framework-sys
 
 The MIT License (MIT)
 
@@ -8580,7 +8570,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** serde_urlencoded 0.7.1 - https://crates.io/crates/serde_urlencoded/0.7.1
+** serde_urlencoded - https://crates.io/crates/serde_urlencoded
 
 Copyright (c) 2016 Anthony Ramine
 
@@ -8608,7 +8598,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** sha1 0.10.7 - https://crates.io/crates/sha1/0.10.7
+** sha1 - https://crates.io/crates/sha1
 
 Copyright (c) 2006-2009 Graydon Hoare
 Copyright (c) 2009-2013 Mozilla Foundation
@@ -8638,8 +8628,8 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** sha1 0.11.0 - https://crates.io/crates/sha1/0.11.0
-** sha2 0.11.0 - https://crates.io/crates/sha2/0.11.0
+** sha1 - https://crates.io/crates/sha1
+** sha2 - https://crates.io/crates/sha2
 
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -8670,7 +8660,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** sharded-slab 0.1.7 - https://crates.io/crates/sharded-slab/0.1.7
+** sharded-slab - https://crates.io/crates/sharded-slab
 
 Copyright (c) 2019 Eliza Weisman
 
@@ -8692,7 +8682,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** signal-hook-registry 1.4.8 - https://crates.io/crates/signal-hook-registry/1.4.8
+** signal-hook-registry - https://crates.io/crates/signal-hook-registry
 
 Copyright (c) 2017 tokio-jsonrpc developers
 
@@ -8720,7 +8710,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** slab 0.4.12 - https://crates.io/crates/slab/0.4.12
+** slab - https://crates.io/crates/slab
 
 Copyright (c) 2019 Carl Lerche
 
@@ -8748,7 +8738,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** smallvec 1.16.0 - https://crates.io/crates/smallvec/1.16.0
+** smallvec - https://crates.io/crates/smallvec
 
 Copyright (c) 2018 The Servo Project Developers
 
@@ -8776,7 +8766,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** stable_deref_trait 1.2.1 - https://crates.io/crates/stable_deref_trait/1.2.1
+** stable_deref_trait - https://crates.io/crates/stable_deref_trait
 
 Copyright (c) 2017 Robert Grosse
 
@@ -8804,7 +8794,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** subtle 2.6.1 - https://crates.io/crates/subtle/2.6.1
+** subtle - https://crates.io/crates/subtle
 
 Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
 Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
@@ -8836,7 +8826,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-** synstructure 0.13.2 - https://crates.io/crates/synstructure/0.13.2
+** synstructure - https://crates.io/crates/synstructure
 
 Copyright 2016 Nika Layzell
 
@@ -8846,7 +8836,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** tempfile 3.27.0 - https://crates.io/crates/tempfile/3.27.0
+** tempfile - https://crates.io/crates/tempfile
 
 Copyright (c) 2015 Steven Allen
 
@@ -8874,7 +8864,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** thread_local 1.1.10 - https://crates.io/crates/thread_local/1.1.10
+** thread_local - https://crates.io/crates/thread_local
 
 Copyright (c) 2016 The Rust Project Developers
 
@@ -8902,9 +8892,9 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** time 0.3.55 - https://crates.io/crates/time/0.3.55
-** time-core 0.1.9 - https://crates.io/crates/time-core/0.1.9
-** time-macros 0.2.32 - https://crates.io/crates/time-macros/0.2.32
+** time - https://crates.io/crates/time
+** time-core - https://crates.io/crates/time-core
+** time-macros - https://crates.io/crates/time-macros
 
 Copyright (c) Jacob Pratt et al.
 
@@ -8926,8 +8916,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** tokio 1.53.1 - https://crates.io/crates/tokio/1.53.1
-** tokio-util 0.7.19 - https://crates.io/crates/tokio-util/0.7.19
+** tokio - https://crates.io/crates/tokio
+** tokio-util - https://crates.io/crates/tokio-util
 
 MIT License
 
@@ -8951,7 +8941,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** tokio-macros 2.7.2 - https://crates.io/crates/tokio-macros/2.7.2
+** tokio-macros - https://crates.io/crates/tokio-macros
 
 MIT License
 
@@ -8976,7 +8966,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** tokio-rustls 0.26.5 - https://crates.io/crates/tokio-rustls/0.26.5
+** tokio-rustls - https://crates.io/crates/tokio-rustls
 
                               Apache License
                         Version 2.0, January 2004
@@ -9180,7 +9170,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** tokio-rustls 0.26.5 - https://crates.io/crates/tokio-rustls/0.26.5
+** tokio-rustls - https://crates.io/crates/tokio-rustls
 
 Copyright (c) 2017 quininer kel
 
@@ -9208,9 +9198,9 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** tower 0.5.3 - https://crates.io/crates/tower/0.5.3
-** tower-layer 0.3.3 - https://crates.io/crates/tower-layer/0.3.3
-** tower-service 0.3.3 - https://crates.io/crates/tower-service/0.3.3
+** tower - https://crates.io/crates/tower
+** tower-layer - https://crates.io/crates/tower-layer
+** tower-service - https://crates.io/crates/tower-service
 
 Copyright (c) 2019 Tower Contributors
 
@@ -9238,7 +9228,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** tower-http 0.6.11 - https://crates.io/crates/tower-http/0.6.11
+** tower-http - https://crates.io/crates/tower-http
 
 Copyright (c) 2019-2021 Tower Contributors
 
@@ -9266,11 +9256,11 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** tracing 0.1.44 - https://crates.io/crates/tracing/0.1.44
-** tracing-attributes 0.1.31 - https://crates.io/crates/tracing-attributes/0.1.31
-** tracing-core 0.1.36 - https://crates.io/crates/tracing-core/0.1.36
-** tracing-log 0.2.0 - https://crates.io/crates/tracing-log/0.2.0
-** tracing-subscriber 0.3.23 - https://crates.io/crates/tracing-subscriber/0.3.23
+** tracing - https://crates.io/crates/tracing
+** tracing-attributes - https://crates.io/crates/tracing-attributes
+** tracing-core - https://crates.io/crates/tracing-core
+** tracing-log - https://crates.io/crates/tracing-log
+** tracing-subscriber - https://crates.io/crates/tracing-subscriber
 
 Copyright (c) 2019 Tokio Contributors
 
@@ -9298,7 +9288,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** tracing-core 0.1.36 - https://crates.io/crates/tracing-core/0.1.36
+** tracing-core - https://crates.io/crates/tracing-core
 
 The MIT License (MIT)
 
@@ -9322,7 +9312,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** try-lock 0.2.5 - https://crates.io/crates/try-lock/0.2.5
+** try-lock - https://crates.io/crates/try-lock
 
 Copyright (c) 2018-2023 Sean McArthur
 Copyright (c) 2016 Alex Crichton
@@ -9345,11 +9335,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** typenum 1.20.1 - https://crates.io/crates/typenum/1.20.1
+** typenum - https://crates.io/crates/typenum
 
 MIT OR Apache-2.0
 
-** typenum 1.20.1 - https://crates.io/crates/typenum/1.20.1
+** typenum - https://crates.io/crates/typenum
 
                               Apache License
                         Version 2.0, January 2004
@@ -9553,7 +9543,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-** typenum 1.20.1 - https://crates.io/crates/typenum/1.20.1
+** typenum - https://crates.io/crates/typenum
 
 The MIT License (MIT)
 
@@ -9577,7 +9567,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** unicode-ident 1.0.24 - https://crates.io/crates/unicode-ident/1.0.24
+** unicode-ident - https://crates.io/crates/unicode-ident
 
 UNICODE LICENSE V3
 
@@ -9619,7 +9609,7 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
-** universal-hash 0.6.1 - https://crates.io/crates/universal-hash/0.6.1
+** universal-hash - https://crates.io/crates/universal-hash
 
 Copyright (c) 2019-2025 RustCrypto Developers
 
@@ -9647,7 +9637,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** untrusted 0.9.0 - https://crates.io/crates/untrusted/0.9.0
+** untrusted - https://crates.io/crates/untrusted
 
 // Copyright 2015-2016 Brian Smith.
 //
@@ -9663,7 +9653,7 @@ DEALINGS IN THE SOFTWARE.
 // ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-** urlencoding 2.1.3 - https://crates.io/crates/urlencoding/2.1.3
+** urlencoding - https://crates.io/crates/urlencoding
 
 © 2016 Bertram Truong
 © 2021 Kornel Lesiński
@@ -9686,7 +9676,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** utf8_iter 1.0.4 - https://crates.io/crates/utf8_iter/1.0.4
+** utf8_iter - https://crates.io/crates/utf8_iter
 
 Copyright Mozilla Foundation
 
@@ -9731,7 +9721,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
-** utf8_iter 1.0.4 - https://crates.io/crates/utf8_iter/1.0.4
+** utf8_iter - https://crates.io/crates/utf8_iter
 
 Copyright Mozilla Foundation
 
@@ -9759,7 +9749,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** uuid 1.26.0 - https://crates.io/crates/uuid/1.26.0
+** uuid - https://crates.io/crates/uuid
 
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
@@ -9788,7 +9778,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-** want 0.3.1 - https://crates.io/crates/want/0.3.1
+** want - https://crates.io/crates/want
 
 Copyright (c) 2018-2019 Sean McArthur
 
@@ -9810,7 +9800,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** webpki-roots 1.0.9 - https://crates.io/crates/webpki-roots/1.0.9
+** webpki-roots - https://crates.io/crates/webpki-roots
 
 # Community Data License Agreement - Permissive - Version 2.0
 
@@ -9874,7 +9864,7 @@ agreement.
 of Data, including for example machine learning models and models'
 insights.
 
-** which 8.0.6 - https://crates.io/crates/which/8.0.6
+** which - https://crates.io/crates/which
 
 Copyright (c) 2015 fangyuanziti
 
@@ -9896,11 +9886,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-** windows-link 0.2.1 - https://crates.io/crates/windows-link/0.2.1
-** windows-sys 0.52.0 - https://crates.io/crates/windows-sys/0.52.0
-** windows-sys 0.61.2 - https://crates.io/crates/windows-sys/0.61.2
-** windows-targets 0.52.6 - https://crates.io/crates/windows-targets/0.52.6
-** windows_aarch64_msvc 0.52.6 - https://crates.io/crates/windows_aarch64_msvc/0.52.6
+** windows-link - https://crates.io/crates/windows-link
+** windows-sys - https://crates.io/crates/windows-sys
+** windows-targets - https://crates.io/crates/windows-targets
+** windows_aarch64_msvc - https://crates.io/crates/windows_aarch64_msvc
 
                                  Apache License
                            Version 2.0, January 2004
@@ -10104,11 +10093,10 @@ THE SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-** windows-link 0.2.1 - https://crates.io/crates/windows-link/0.2.1
-** windows-sys 0.52.0 - https://crates.io/crates/windows-sys/0.52.0
-** windows-sys 0.61.2 - https://crates.io/crates/windows-sys/0.61.2
-** windows-targets 0.52.6 - https://crates.io/crates/windows-targets/0.52.6
-** windows_aarch64_msvc 0.52.6 - https://crates.io/crates/windows_aarch64_msvc/0.52.6
+** windows-link - https://crates.io/crates/windows-link
+** windows-sys - https://crates.io/crates/windows-sys
+** windows-targets - https://crates.io/crates/windows-targets
+** windows_aarch64_msvc - https://crates.io/crates/windows_aarch64_msvc
 
     MIT License
 
@@ -10132,7 +10120,7 @@ THE SOFTWARE.
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 
-** xmlparser 0.13.6 - https://crates.io/crates/xmlparser/0.13.6
+** xmlparser - https://crates.io/crates/xmlparser
 
 The MIT License (MIT)
 
@@ -10156,7 +10144,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-** yasna 0.5.2 - https://crates.io/crates/yasna/0.5.2
+** yasna - https://crates.io/crates/yasna
 
 Copyright (c) 2016 Masaki Hara
 
@@ -10166,7 +10154,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-** zeroize 1.9.0 - https://crates.io/crates/zeroize/1.9.0
+** zeroize - https://crates.io/crates/zeroize
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
