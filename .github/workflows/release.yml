@@ -30,3 +30,116 @@ jobs:
   gem:
     needs: build
     uses: ./.github/workflows/gem.yml
+
+  # Publishing runs only when the workflow is started from a release tag, and
+  # each registry waits for a reviewer to approve its environment. A run from a
+  # branch only builds and packages.
+  release-version:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the tag names the crate version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME doesn't match version $version in Cargo.toml"
+            exit 1
+          fi
+
+  publish-pypi:
+    needs: [release-version, package, npm, wheel, gem]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@v8
+        with:
+          name: wheel-packages
+          path: packages
+
+      # The artifact also holds a .sha256 file for each wheel.
+      - name: Select the wheels
+        run: mkdir dist && mv packages/*.whl dist/
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+
+  publish-npm:
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: packages
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@11
+
+      - name: Publish
+        run: npm publish packages/*.tgz --access public
+
+  publish-rubygems:
+    needs: publish-npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: rubygems
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download the gems
+        uses: actions/download-artifact@v8
+        with:
+          name: gem-packages
+          path: packages
+
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+
+      - name: Publish
+        run: |
+          for gem in packages/*.gem; do
+            gem push "$gem"
+          done
