@@ -21,7 +21,7 @@ impl PackageManager for Npm {
     }
 
     fn matches(&self, executable: &str) -> bool {
-        executable == "npm"
+        matches!(executable, "npm" | "npx")
     }
 
     fn preferred_interception(&self) -> InterceptionKind {
@@ -83,8 +83,9 @@ impl PackageManager for Npm {
         Some(Purl::from_raw(purl))
     }
 
-    fn configured_proxy(&self, request: &PkgRequest) -> Option<String> {
-        proxy_in_config_list(&tool_output(&request.tool, &["config", "list"])?)
+    fn configured_proxy(&self, _request: &PkgRequest) -> Option<String> {
+        // `npx config list` would fetch and run a registry package named `config`.
+        proxy_in_config_list(&tool_output("npm", &["config", "list"])?)
     }
 }
 
@@ -308,6 +309,25 @@ proxy = null
             value_of(&environment, "npm_config_cafile"),
             Some("/tmp/facade-ca.crt")
         );
+    }
+
+    #[test]
+    fn matches_npm_and_npx() {
+        assert!(Npm.matches("npm"));
+        assert!(Npm.matches("npx"));
+        assert!(!Npm.matches("npm-run"));
+    }
+
+    // npm no longer accepts a new name with a leading hyphen, but the registry
+    // still serves older ones such as `-` and `-pem-misa`.
+    #[test]
+    fn recognizes_tarballs_of_names_with_a_leading_hyphen() {
+        let purl = Npm
+            .recognize_artifact("/-pem-misa/-/-pem-misa-1.3.3.tgz")
+            .unwrap();
+        assert_eq!(purl.as_str(), "pkg:npm/-pem-misa@1.3.3");
+        let purl = Npm.recognize_artifact("/-/-/--0.0.1.tgz").unwrap();
+        assert_eq!(purl.as_str(), "pkg:npm/-@0.0.1");
     }
 
     #[test]

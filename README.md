@@ -28,7 +28,7 @@ cscf cargo build
 
 | Package manager | Commands | Platforms |
 | --- | --- | --- |
-| npm | `npm` | All supported platforms |
+| npm | `npm`, `npx` | All supported platforms |
 | pip | `pip`, `pip3`, and versioned names such as `pip3.12` | All supported platforms |
 | Cargo | `cargo` | All supported platforms |
 | RubyGems | `gem` | All supported platforms |
@@ -182,7 +182,8 @@ Under heavy use, the decision service may throttle requests. `cscf` tries a
 throttled lookup up to five times, so an install can pause while it waits.
 
 Packages already in a local cache do not pass through `cscf`. They are not
-verified.
+verified. This includes a package that `npx` finds in the project or in its own
+cache and runs without downloading.
 
 With RubyGems older than 3.3, such as the one in macOS's built-in Ruby, `cscf`
 works out each gem's name from the download's file name, which can be wrong for
