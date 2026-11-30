@@ -68,7 +68,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm]
-        distro: [amazonlinux, debian, ubuntu, sles, alpine]
+        distro: [amazonlinux, debian, ubuntu, sles, alpine, npm10, npm11, npm12]
         include:
           - runner: ubuntu-latest
             platform: linux/amd64

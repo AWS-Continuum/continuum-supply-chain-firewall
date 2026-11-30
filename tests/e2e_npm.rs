@@ -62,9 +62,12 @@ impl NpmProject {
         }
     }
 
-    fn install_args<'a>(&'a self, package: &'a str) -> [&'a str; 8] {
+    fn install_args<'a>(&'a self, package: &'a str) -> [&'a str; 10] {
         [
             "install",
+            // npm 12 refuses tarball-URL and git specs by default; npm 10 ignores these.
+            "--allow-remote=all",
+            "--allow-git=all",
             "--no-audit",
             "--no-fund",
             "--prefix",
