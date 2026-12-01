@@ -199,10 +199,10 @@ jobs:
         run: |
           mkdir clean && cd clean
           npm init -y >/dev/null
-          cscf npm install --no-audit --no-fund --ignore-scripts express@4.21.2 2>stderr.log || {
+          cscf --debug npm install --no-audit --no-fund --ignore-scripts express@4.21.2 2>stderr.log || {
             cat stderr.log
             exit 1
           }
           cat stderr.log
-          grep -qF pkg:npm/express@4.21.2 stderr.log
+          grep -qF "allow pkg:npm/express@4.21.2" stderr.log
           [ -d node_modules/express ]
