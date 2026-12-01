@@ -1,0 +1,208 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: published
+
+# Tests the Cargo.toml version as the public registries serve it: the npm
+# package and wheels on each runner and Linux distro, the crate from
+# cargo install, and a block and an allow against the decision service.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download
+        run: scripts/download-published-packages.sh packages
+
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: published-packages
+          path: packages/
+          if-no-files-found: error
+
+  test:
+    name: test on ${{ matrix.runner }}
+    needs: download
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-latest, windows-latest, windows-11-arm]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: published-packages
+          path: packages
+
+      - name: Test
+        run: scripts/test-host-packages.sh packages
+        env:
+          PACKAGE_KINDS: npm wheel
+
+  test-linux:
+    name: test on ${{ matrix.runner }}
+    needs: download
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux/amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log in to ECR Public
+        uses: ./.github/actions/ecr-public-login
+        with:
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
+
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: published-packages
+          path: packages
+
+      - name: Test
+        run: scripts/test-linux-packages.sh packages ${{ matrix.platform }}
+        env:
+          PACKAGE_KINDS: npm wheel
+
+  crate:
+    name: cargo install on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      # aws-lc needs NASM for x86_64 Windows; use its prebuilt objects, as
+      # scripts/build.sh does.
+      - name: Use aws-lc's prebuilt NASM objects
+        if: runner.os == 'Windows'
+        run: echo "AWS_LC_SYS_PREBUILT_NASM=1" >>"$GITHUB_ENV"
+
+      # Installs from outside the checkout, so the repo's .cargo/config.toml
+      # doesn't apply.
+      - name: Install and run
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          root="$(mktemp -d)"
+          cd "$root"
+          cargo install --locked --root "$root" continuum-supply-chain-firewall --version "$version"
+          output="$("$root/bin/cscf" --version)"
+          echo "$output"
+          [ "$output" = "cscf $version" ]
+
+  decision:
+    name: block and allow through the npm package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.VERIFICATION_ROLE_ARN }}
+          aws-region: us-east-1
+          audience: sts.amazon.com
+
+      - name: Install from npm
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          npm install -g --prefix "$RUNNER_TEMP/npm" --no-audit --no-fund \
+            "@aws-continuum/continuum-supply-chain-firewall@$version"
+          echo "$RUNNER_TEMP/npm/bin" >>"$GITHUB_PATH"
+
+      # --ignore-scripts keeps a canary that gets through from running
+      # anything while this job holds AWS credentials.
+      - name: Block the canary
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir canary && cd canary
+          npm init -y >/dev/null
+          if cscf npm install --no-audit --no-fund --ignore-scripts flare-npm-canary@1.0.0 2>stderr.log; then
+            cat stderr.log
+            echo "::error::the canary installed"
+            exit 1
+          fi
+          cat stderr.log
+          grep -q blocked stderr.log
+          grep -qF pkg:npm/flare-npm-canary@1.0.0 stderr.log
+          [ ! -e node_modules/flare-npm-canary ]
+
+      - name: Allow a clean package
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir clean && cd clean
+          npm init -y >/dev/null
+          cscf npm install --no-audit --no-fund --ignore-scripts express@4.21.2 2>stderr.log || {
+            cat stderr.log
+            exit 1
+          }
+          cat stderr.log
+          grep -qF pkg:npm/express@4.21.2 stderr.log
+          [ -d node_modules/express ]
