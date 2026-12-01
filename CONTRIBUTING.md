@@ -44,7 +44,7 @@ $ cargo clippy --locked --all-targets -- -D warnings
 $ cargo fmt --check
 ```
 
-CI runs the same checks on Linux and macOS, runs the end-to-end tests in each
+CI runs the same checks on Linux, macOS and Windows, runs the end-to-end tests in each
 supported Linux distro's container, and scans every commit with git-secrets'
 AWS patterns. The live decision service tests (`tests/decision_api.rs` and the
 live tests in `tests/e2e/npm.rs`) run only when you set
