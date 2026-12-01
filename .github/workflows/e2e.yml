@@ -32,6 +32,7 @@ jobs:
       matrix:
         runner:
           - macos-latest
+          - windows-latest
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
       CI: 1
@@ -64,10 +65,21 @@ jobs:
           go-version: stable
           cache: false
 
+      # aws-lc needs NASM for x86_64 Windows; use its prebuilt objects, as
+      # scripts/build.sh does.
+      - name: Use aws-lc's prebuilt NASM objects
+        if: runner.os == 'Windows'
+        run: echo "AWS_LC_SYS_PREBUILT_NASM=1" >>"$GITHUB_ENV"
+
       # The tests reach the mock decision service as cscf.localhost, which the
       # AWS SDK prefixes to data-cscf.localhost.
       - name: Resolve data-cscf.localhost
+        if: runner.os != 'Windows'
         run: echo "127.0.0.1 data-cscf.localhost" | sudo tee -a /etc/hosts
+
+      - name: Resolve data-cscf.localhost
+        if: runner.os == 'Windows'
+        run: echo "127.0.0.1 data-cscf.localhost" >>/c/Windows/System32/drivers/etc/hosts
 
       - name: Print the package manager versions
         run: |
