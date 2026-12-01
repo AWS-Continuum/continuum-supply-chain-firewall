@@ -31,13 +31,13 @@ map and the related E2E tests aligned with it.
 
 | Package manager | E2E test | Platform |
 | --- | --- | --- |
-| `npm`/`npx` | `tests/e2e_npm.rs` | All supported platforms |
-| `pip`/`pip3` | `tests/e2e_pip.rs` | All supported platforms |
-| `cargo` | `tests/e2e_cargo.rs` | All supported platforms |
-| `gem` | `tests/e2e_gem.rs` | All supported platforms |
-| `go` | `tests/e2e_go.rs` | All supported platforms |
-| `mvn`/`mvnw` | `tests/e2e_maven.rs` | All supported platforms |
-| `dotnet` | `tests/e2e_nuget.rs` | Linux only |
+| `npm`/`npx` | `tests/e2e/npm.rs` | All supported platforms |
+| `pip`/`pip3` | `tests/e2e/pip.rs` | All supported platforms |
+| `cargo` | `tests/e2e/cargo.rs` | All supported platforms |
+| `gem` | `tests/e2e/gem.rs` | All supported platforms |
+| `go` | `tests/e2e/go.rs` | All supported platforms |
+| `mvn`/`mvnw` | `tests/e2e/maven.rs` | All supported platforms |
+| `dotnet` | `tests/e2e/nuget.rs` | Linux only |
 
 ## Build and test commands
 
@@ -93,8 +93,8 @@ All four must pass before a commit. When `Cargo.lock` or the targets in
 
 ## Testing instructions
 
-A new or changed adapter ships with `tests/e2e_<manager>.rs`, which runs the
-real package manager through the `cscf` binary against the mock decision
+A new or changed adapter ships with `tests/e2e/<manager>.rs`, a module of the
+one `e2e` test binary (`tests/e2e/main.rs`), which runs the real package manager through the `cscf` binary against the mock decision
 service in `tests/common/mod.rs`:
 
 - An allow case: the install succeeds, the package is on disk, and stderr names
@@ -123,7 +123,7 @@ and need AWS credentials and a Region. The AWS SDK picks the endpoint unless
 
 - An adapter change needs its matching test from the supported-manager map.
 - Proxy and verdict behavior needs relevant fail-open or throttle coverage in
-  `tests/e2e_fail_open.rs` and `tests/e2e_throttle.rs`.
+  `tests/e2e/fail_open.rs` and `tests/e2e/throttle.rs`.
 - A decision-client change starts in `codegen/model`. Regenerate the client,
   then run the full build and test loop.
 - A package-format change needs its package script and the matching package test

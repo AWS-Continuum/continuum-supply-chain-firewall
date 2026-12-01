@@ -4,9 +4,7 @@
 //! End-to-end test: a secret in a command-line argument is never disclosed in
 //! the cscf output or artifacts.
 
-mod common;
-
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api, run_cscf,
     skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,
 };

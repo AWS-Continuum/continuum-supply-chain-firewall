@@ -3,11 +3,9 @@
 
 //! End-to-end happy-path tests: a clean verdict lets a real install proceed.
 
-mod common;
-
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api, run_cscf,
     run_cscf_with_env, skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,
 };

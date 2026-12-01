@@ -5,8 +5,6 @@
 //! attempt does the package install unverified. A small HTTP server stands in
 //! for the service so each attempt is recorded.
 
-mod common;
-
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -14,7 +12,7 @@ use std::process::Output;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, find_tool, run_cscf_with_env, skip_or_fail_missing_tool,
     skip_or_fail_unreachable_registry,
 };

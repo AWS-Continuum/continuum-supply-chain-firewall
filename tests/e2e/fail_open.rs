@@ -7,12 +7,10 @@
 //! AWS credentials fail closed instead: the package is blocked. With
 //! `CSCF_FAIL_CLOSED` set, an unavailable verdict blocks the package too.
 
-mod common;
-
 use continuum_supply_chain_firewall::session::UNVERIFIED_EXIT_CODE;
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api, run_cscf,
     run_cscf_with_env, run_cscf_without_credentials, skip_or_fail_missing_tool,
     skip_or_fail_unreachable_registry,

@@ -3,14 +3,12 @@
 
 //! End-to-end tests: real `npm` installs through the cscf TLS interception.
 
-mod common;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, assert_stopped_before_the_package_manager,
     decision_api_enabled, find_tool, mount_verdict_api, mount_verdict_api_denying, run_cscf,
     run_cscf_live, run_cscf_with_env, skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,

@@ -4,9 +4,7 @@
 //! End-to-end test: with no AWS Region, cscf stops before the package manager
 //! starts and names where to fix it.
 
-mod common;
-
-use common::{
+use crate::common::{
     IsolatedHome, assert_stopped_before_the_package_manager, run_cscf_with_aws_config_file,
 };
 

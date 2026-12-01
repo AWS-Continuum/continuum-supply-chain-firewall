@@ -5,14 +5,12 @@
 //! interception, on Linux, the only platform the NuGet adapter is registered on.
 #![cfg(target_os = "linux")]
 
-mod common;
-
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api,
     mount_verdict_api_denying, run_cscf_with_env, skip_or_fail_missing_tool,
     skip_or_fail_unreachable_registry,

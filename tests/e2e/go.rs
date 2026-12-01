@@ -6,11 +6,9 @@
 //! keeps the module-proxy `v` prefix (`@v1.8.0`), the behavior the adapter chose
 //! since the purl-spec golang definition gives no `v`-prefix guidance.
 
-mod common;
-
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api, run_cscf_with_env,
     skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,
 };

@@ -47,12 +47,12 @@ $ cargo fmt --check
 CI runs the same checks on Linux and macOS, runs the end-to-end tests in each
 supported Linux distro's container, and scans every commit with git-secrets'
 AWS patterns. The live decision service tests (`tests/decision_api.rs` and the
-live tests in `tests/e2e_npm.rs`) run only when you set
+live tests in `tests/e2e/npm.rs`) run only when you set
 `CSCF_RUN_DECISION_API_TESTS=1` with AWS credentials and a Region. The AWS SDK
 picks the endpoint unless `AWS_ENDPOINT_URL_CONTINUUM` names another.
 
 A change to a package manager adapter in `src/pm/` needs an end-to-end test in
-`tests/e2e_<manager>.rs`. [AGENTS.md](AGENTS.md) lists what it must cover.
+`tests/e2e/<manager>.rs`. [AGENTS.md](AGENTS.md) lists what it must cover.
 
 ## Secrets
 

@@ -5,8 +5,6 @@
 //! sent to the launcher reaches the executable it runs.
 #![cfg(unix)]
 
-mod common;
-
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
@@ -15,10 +13,10 @@ use std::time::{Duration, Instant};
 
 use rustix::process::{Pid, Signal, kill_process, test_kill_process};
 
-use common::{IsolatedHome, find_tool, skip_or_fail_missing_tool};
+use crate::common::{IsolatedHome, find_tool, skip_or_fail_missing_tool};
 
 /// The launcher as the npm package ships it.
-const LAUNCHER: &str = include_str!("../npm/bin/cscf.js");
+const LAUNCHER: &str = include_str!("../../npm/bin/cscf.js");
 
 #[test]
 fn sigterm_to_the_launcher_reaches_cscf() {

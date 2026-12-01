@@ -3,14 +3,12 @@
 
 //! End-to-end tests: real `gem install` runs through the cscf TLS interception.
 
-mod common;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api,
     mount_verdict_api_denying, run_cscf, skip_or_fail_missing_tool,
     skip_or_fail_unreachable_registry,

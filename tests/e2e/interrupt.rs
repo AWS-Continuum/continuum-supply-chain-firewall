@@ -5,8 +5,6 @@
 //! stops pip, removes the run's CA from `~/.cscf`, and exits 128 + the signal.
 #![cfg(unix)]
 
-mod common;
-
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ExitStatus, Stdio};
@@ -16,7 +14,7 @@ use continuum_supply_chain_firewall::runner::{INTERRUPTED_EXIT_CODE, TERMINATED_
 use httpmock::MockServer;
 use rustix::process::{Pid, Signal, kill_process, kill_process_group, test_kill_process_group};
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, cscf_command, find_tool, mount_verdict_api,
     skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,
 };
