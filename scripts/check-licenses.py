@@ -16,8 +16,8 @@ it is approved for distribution.
 THIRD-PARTY-LICENSES has the license files of every crate, from a registry,
 git or vendor/, that `cargo tree --edges normal` lists for the release targets
 in .github/workflows/build.yml, which leaves out dev- and build-dependencies.
-Each crate's entry links to its crates.io page, its git repository, or its
-vendor/ folder. Crates whose license files have the same text share one copy
+Each crate's entry names it without a version, so a version bump doesn't change
+it, and links to its crates.io page, its git repository, or its vendor/ folder. Crates whose license files have the same text share one copy
 of it. A crate that ships no license file gets the ones from its repository,
 which are kept in docs/licenses/upstream/<crate>/. If its repository has none
 either, that folder has only a README, and the crate gets the docs/licenses/
@@ -220,7 +220,7 @@ def license_texts(package, problems, upstream_used):
 def location(package):
     source = package["source"] or ""
     if source == CRATES_IO:
-        return f"https://crates.io/crates/{package['name']}/{package['version']}"
+        return f"https://crates.io/crates/{package['name']}"
     if source.startswith("git+"):
         return source.removeprefix("git+").split("#")[0].split("?")[0]
     if not source:
@@ -231,9 +231,11 @@ def location(package):
 def render_attribution(crates, problems):
     groups, upstream_used = {}, set()
     for package in crates:
-        name, version, where = package["name"], package["version"], location(package)
+        entry = f"** {package['name']} - {location(package)}"
         for text in license_texts(package, problems, upstream_used):
-            groups.setdefault(text, []).append(f"** {name} {version} - {where}")
+            names = groups.setdefault(text, [])
+            if entry not in names:
+                names.append(entry)
     if crates and UPSTREAM.is_dir():
         for folder in sorted(UPSTREAM.iterdir()):
             if folder.is_dir() and folder.name not in upstream_used:
