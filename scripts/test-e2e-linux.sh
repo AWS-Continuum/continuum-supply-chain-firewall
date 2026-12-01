@@ -69,7 +69,8 @@ build() {
   "$REPO_DIR/scripts/docker-pull.sh" --platform "$platform" "$RUST"
   docker run --rm --pull never --platform "$platform" -v "$REPO_DIR:/src:ro" -w /src \
     -v "$volume:/e2e" -v "$volume-registry:/usr/local/cargo/registry" \
-    -e CARGO_TARGET_DIR=/e2e/target "$RUST" sh -c '
+    -e CARGO_TARGET_DIR=/e2e/target -e CARGO_PROFILE_DEV_DEBUG=0 -e CARGO_INCREMENTAL=0 \
+    "$RUST" sh -c '
       set -eo pipefail
       apk add --no-cache -q build-base cmake perl linux-headers jq
       if ! cargo test --locked --no-run --test e2e --message-format=json 2>/e2e/build.log |
