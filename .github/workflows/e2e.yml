@@ -1,0 +1,80 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: e2e
+
+# Runs the end-to-end tests directly on each runner, with the package managers
+# its image ships. e2e-linux.yml covers the Linux distros in containers.
+
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**", LICENSE, NOTICE, THIRD-PARTY-LICENSES]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**", LICENSE, NOTICE, THIRD-PARTY-LICENSES]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: e2e on ${{ matrix.runner }}
+    # A pull request from this repository already ran on push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CI: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      # Saving only from main keeps the caches under the 10 GB a repository
+      # gets by default.
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # The macOS image ships no Go.
+      - name: Install Go
+        if: runner.os == 'macOS'
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      # The tests reach the mock decision service as cscf.localhost, which the
+      # AWS SDK prefixes to data-cscf.localhost.
+      - name: Resolve data-cscf.localhost
+        run: echo "127.0.0.1 data-cscf.localhost" | sudo tee -a /etc/hosts
+
+      - name: Print the package manager versions
+        run: |
+          for tool in node npm pip3 mvn java ruby gem cargo; do
+            echo "$tool: $("$tool" --version 2>&1 | head -n 1)"
+          done
+          go version
+
+      - name: Test
+        run: cargo test --locked --test e2e
