@@ -143,13 +143,13 @@ Two cases don't depend on `CSCF_FAIL_CLOSED`:
 
 `cscf` sends the package manager through its own local proxy and reaches the
 registry through `HTTPS_PROXY` and `NO_PROXY`, so set your network's proxy
-there. `cscf` doesn't support a proxy set in the package manager's own
+there. `cscf` doesn't support proxy settings in the package manager's own
 configuration. When it finds one, it stops before the install and returns
 with exit code `1`:
 
 | Package manager | Proxy settings `cscf` stops on |
 | --- | --- |
-| npm | `https-proxy` or `proxy` in an npmrc file or an `npm_config_` environment variable |
+| npm | `https-proxy` or `proxy`, or `noproxy` together with `strict-ssl`, in an npmrc file or an `npm_config_` environment variable |
 | pip | `proxy` in pip's configuration files, or `PIP_PROXY` |
 | Cargo | `http.proxy` in a Cargo configuration file, `CARGO_HTTP_PROXY`, or `http.proxy` in git's global configuration |
 
@@ -168,9 +168,9 @@ A policy may have blocked a package. An authentication error usually means your
 AWS credentials are missing, expired, or lack decision-service access. Configure
 or refresh your AWS credentials, then run the command again.
 
-If `cscf` says it doesn't support a proxy set in the package manager's own
-configuration, remove that setting and set `HTTPS_PROXY` instead. See
-[Proxies](#proxies).
+If `cscf` says it doesn't support a proxy setting in the package manager's own
+configuration, remove that setting and set `HTTPS_PROXY` or `NO_PROXY` instead.
+See [Proxies](#proxies).
 
 ## Limitations
 
