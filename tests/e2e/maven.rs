@@ -7,14 +7,12 @@
 //! test passes it. That is the stock setup on many hosts (macOS `/usr/bin/java`
 //! included) and must work without it.
 
-mod common;
-
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, find_tool, mount_verdict_api,
     mount_verdict_api_counting, run_cscf_with_env, skip_or_fail_missing_tool,
     skip_or_fail_unreachable_registry,

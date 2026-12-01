@@ -3,11 +3,9 @@
 
 //! End-to-end tests: real `pip install` runs through the cscf TLS interception.
 
-mod common;
-
 use httpmock::MockServer;
 
-use common::{
+use crate::common::{
     IsolatedHome, Registry, VerdictBehavior, assert_stopped_before_the_package_manager, find_tool,
     mount_verdict_api, mount_verdict_api_denying, run_cscf, run_cscf_with_env,
     skip_or_fail_missing_tool, skip_or_fail_unreachable_registry,

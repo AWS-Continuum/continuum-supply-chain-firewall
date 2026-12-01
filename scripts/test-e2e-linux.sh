@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Usage: scripts/test-e2e-linux.sh [linux/amd64|linux/arm64]
-#        scripts/test-e2e-linux.sh build <platform> <tarball>
+#        scripts/test-e2e-linux.sh build <platform> <tarball> [<cache-dir>]
 #        scripts/test-e2e-linux.sh test <platform> <tarball> <distro>
 #
 # Runs the e2e tests in each target distro container, on both platforms or
@@ -12,10 +12,12 @@
 # that distro ships, and with CI=1 so a missing tool or unreachable registry
 # fails instead of skipping. Needs Docker.
 #
-# "build" writes one platform's test binaries to a tarball, and "test" runs
-# them in one distro: amazonlinux, debian, ubuntu, sles or alpine. CI runs
-# each distro in its own job this way. npm10, npm11 and npm12 run only the
-# tests that use npm or Node.js, with the latest release of that npm major.
+# "build" writes one platform's test binaries to a tarball, keeping the
+# target directory and crate registry in <cache-dir> when one is given so a
+# CI cache can carry them between runs. "test" runs them in one distro:
+# amazonlinux, debian, ubuntu, sles or alpine. CI runs each distro in its own
+# job this way. npm10, npm11 and npm12 run only the tests that use npm or
+# Node.js, with the latest release of that npm major.
 
 set -uo pipefail
 
@@ -23,7 +25,7 @@ DISTROS=(amazonlinux debian ubuntu sles alpine npm10 npm11 npm12)
 usage() {
   local IFS='|'
   echo "usage: $0 [linux/amd64|linux/arm64]" >&2
-  echo "       $0 build linux/amd64|linux/arm64 <tarball>" >&2
+  echo "       $0 build linux/amd64|linux/arm64 <tarball> [<cache-dir>]" >&2
   echo "       $0 test linux/amd64|linux/arm64 <tarball> ${DISTROS[*]}" >&2
   exit 2
 }
@@ -32,8 +34,8 @@ case "${1:-}" in
   "") PLATFORMS=(linux/amd64 linux/arm64) ;;
   linux/amd64 | linux/arm64) PLATFORMS=("$1") ;;
   build)
-    [ $# = 3 ] || usage
-    MODE=build PLATFORMS=("$2") TARBALL=$3
+    [ $# = 3 ] || [ $# = 4 ] || usage
+    MODE=build PLATFORMS=("$2") TARBALL=$3 CACHE=${4:-}
     ;;
   test)
     [ $# = 4 ] || usage
@@ -60,46 +62,55 @@ DEBIAN=public.ecr.aws/docker/library/debian:13
 UBUNTU=public.ecr.aws/ubuntu/ubuntu:24.04
 NODE=public.ecr.aws/docker/library/node:24-alpine
 
-# Builds the e2e test binaries into the volume and lists them in /e2e/tests,
-# one "<name> <path>" per line. Fails unless every tests/e2e_*.rs is listed.
-# The target directory is in a volume, not a bind mount: on Docker Desktop,
-# rustc failed to find crate metadata written moments earlier on a bind mount.
+# Builds the e2e test binary into the volume and lists it in /e2e/tests as
+# "<name> <path>".
+# The target directory is in a volume, not a bind mount, unless a cache
+# directory is given: on Docker Desktop, rustc failed to find crate metadata
+# written moments earlier on a bind mount.
 build() {
   local platform=$1 volume=$2
+  local mounts=(-v "$volume-registry:/usr/local/cargo/registry")
+  if [ -n "${CACHE:-}" ]; then
+    mkdir -p "$CACHE/target" "$CACHE/registry"
+    mounts=(-v "$CACHE/target:/e2e/target" -v "$CACHE/registry:/usr/local/cargo/registry")
+  fi
   "$REPO_DIR/scripts/docker-pull.sh" --platform "$platform" "$RUST"
   docker run --rm --pull never --platform "$platform" -v "$REPO_DIR:/src:ro" -w /src \
-    -v "$volume:/e2e" -v "$volume-registry:/usr/local/cargo/registry" \
-    -e CARGO_TARGET_DIR=/e2e/target "$RUST" sh -c '
+    -v "$volume:/e2e" "${mounts[@]}" \
+    -e CARGO_TARGET_DIR=/e2e/target -e CARGO_PROFILE_DEV_DEBUG=0 -e CARGO_INCREMENTAL=0 \
+    "$RUST" sh -c '
       set -eo pipefail
       apk add --no-cache -q build-base cmake perl linux-headers jq
-      if ! cargo test --locked --no-run --test "e2e_*" --message-format=json 2>/e2e/build.log |
+      if ! cargo test --locked --no-run --test e2e --message-format=json 2>/e2e/build.log |
         jq -r "select(.profile.test == true and .executable != null) | \"\(.target.name) \(.executable)\"" >/e2e/tests; then
         tail -n 40 /e2e/build.log
         exit 1
       fi
-      expected="$(ls tests/e2e_*.rs | wc -l)"
-      if [ "$(wc -l </e2e/tests)" -ne "$expected" ]; then
-        echo "expected $expected e2e test binaries, built:"
+      if [ "$(wc -l </e2e/tests)" -ne 1 ]; then
+        echo "expected one e2e test binary, built:"
         cat /e2e/tests
         exit 1
       fi
-      echo "built $expected e2e test binaries"'
+      echo "built the e2e test binary"'
 }
 
 # Writes the test list, the test binaries and cscf from the volume to a
 # tarball under their /e2e paths, which the tests have compiled in.
 pack() {
-  local platform=$1 volume=$2 tarball=$3
-  docker run --rm --pull never --platform "$platform" -v "$volume:/e2e:ro" -w /e2e "$RUST" \
+  local platform=$1 volume=$2 tarball=$3 mounts=()
+  if [ -n "${CACHE:-}" ]; then
+    mounts=(-v "$CACHE/target:/e2e/target:ro")
+  fi
+  docker run --rm --pull never --platform "$platform" -v "$volume:/e2e:ro" "${mounts[@]}" -w /e2e "$RUST" \
     sh -c 'tar -cf - tests target/debug/cscf $(cut -d " " -f 2 tests | sed "s|^/e2e/||")' >"$tarball"
 }
 
 # Runs in each distro container with the install command as $1 and the test
-# binaries to skip as $2. Prints the distro on an "OS" line, the tool
-# versions, a PASS, FAIL or SKIP line for each test binary, then DONE. The
-# list is read on fd 3 and the tests get no stdin, which keeps a test from
-# reading the rest of the list. A test binary that runs past 15 minutes is
-# stopped; BusyBox's timeout exits 143 where coreutils' exits 124.
+# binary's filter arguments as $2, such as `--skip nuget::`. Prints the distro
+# on an "OS" line, the tool versions, a PASS or FAIL line for the test binary,
+# then DONE. The list is read on fd 3 and the tests get no stdin, which keeps a
+# test from reading the rest of the list. A test binary that runs past 15
+# minutes is stopped; BusyBox's timeout exits 143 where coreutils' exits 124.
 # shellcheck disable=SC2016 # expanded by the container's shell
 RUN='
 . /etc/os-release
@@ -128,13 +139,7 @@ if [ ! -s /e2e/tests ]; then
   exit 1
 fi
 while read -r name executable <&3; do
-  case " $2 " in
-    *" $name "*)
-      echo "SKIP $name: not run on this image"
-      continue
-      ;;
-  esac
-  timeout 900 "$executable" </dev/null >"/tmp/$name.log" 2>&1
+  timeout 900 "$executable" $2 </dev/null >"/tmp/$name.log" 2>&1
   status=$?
   if [ "$status" = 0 ]; then
     echo "PASS $name: $(grep "^test result" "/tmp/$name.log")"
@@ -151,14 +156,14 @@ echo DONE'
 # Counts each FAIL line, plus one failure when the run stops early without
 # one, as when the image is missing or the container is killed.
 distro_test() {
-  local platform=$1 volume=$2 image=$3 install=$4 skip=$5 output
+  local platform=$1 volume=$2 image=$3 install=$4 filter=$5 output
   "$REPO_DIR/scripts/docker-pull.sh" --platform "$platform" "$image"
   # The tests reach the mock decision service as cscf.localhost, which the AWS
   # SDK prefixes to data-cscf.localhost. Containers don't resolve subdomains of
   # localhost, so map it in /etc/hosts.
   output="$(docker run --rm --pull never --platform "$platform" -v "$volume:/e2e:ro" -w /tmp -e CI=1 \
     --add-host data-cscf.localhost:127.0.0.1 \
-    "$image" sh -c "$RUN" sh "$install" "$skip" 2>&1)"
+    "$image" sh -c "$RUN" sh "$install" "$filter" 2>&1)"
   echo "-- $image ($platform): $(echo "$output" | sed -n 's/^OS //p')"
   echo "$output" | grep -v -e '^OS ' -e '^DONE$' | sed 's/^/   /'
   FAILURES=$((FAILURES + $(echo "$output" | grep -c '^FAIL')))
@@ -171,19 +176,6 @@ distro_test() {
 APT_TOOLS="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
 --no-install-recommends ca-certificates npm python3-pip golang-go maven default-jdk-headless ruby cargo git"
 
-# The e2e test binaries other than the ones named, from the test sources.
-tests_other_than() {
-  local file names=()
-  for file in "$REPO_DIR"/tests/e2e_*.rs; do
-    file="${file##*/}"
-    case " $* " in
-      *" ${file%.rs} "*) ;;
-      *) names+=("${file%.rs}") ;;
-    esac
-  done
-  echo "${names[*]}"
-}
-
 # Runs the e2e tests in the distro named $3 against the binaries in $2, a
 # volume or a host directory.
 test_distro() {
@@ -193,11 +185,11 @@ test_distro() {
       distro_test "$platform" "$binaries" "$AMAZON_LINUX" "dnf install -y -q nodejs22 nodejs22-npm \
 python3-pip python3-setuptools golang maven-amazon-corretto21 ruby3.2 ruby3.2-rubygems cargo git dotnet-sdk-8.0" ""
       ;;
-    debian) distro_test "$platform" "$binaries" "$DEBIAN" "$APT_TOOLS" "e2e_nuget" ;;
+    debian) distro_test "$platform" "$binaries" "$DEBIAN" "$APT_TOOLS" "--skip nuget::" ;;
     ubuntu) distro_test "$platform" "$binaries" "$UBUNTU" "$APT_TOOLS dotnet-sdk-8.0" "" ;;
     sles)
       distro_test "$platform" "$binaries" "$SLES" "zypper -q --non-interactive install nodejs22 npm22 \
-python3-pip go maven java-21-openjdk-devel ruby cargo git" "e2e_nuget"
+python3-pip go maven java-21-openjdk-devel ruby cargo git" "--skip nuget::"
       ;;
     alpine)
       distro_test "$platform" "$binaries" "$ALPINE" "apk add --no-cache -q nodejs npm py3-pip go maven \
@@ -206,7 +198,7 @@ openjdk21-jdk ruby cargo git dotnet8-sdk" ""
     npm10 | npm11 | npm12)
       distro_test "$platform" "$binaries" "$NODE" "apk add --no-cache -q git && \
 npm install -g -q npm@${3#npm}" \
-        "$(tests_other_than e2e_npm e2e_npm_launcher e2e_missing_region e2e_throttle)"
+        "npm:: npm_launcher:: missing_region:: throttle::"
       ;;
   esac
 }

@@ -55,7 +55,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
-      # The end-to-end tests (tests/e2e_*.rs) need real package managers and
+      # The end-to-end tests (tests/e2e/) need real package managers and
       # run in e2e-linux.yml, inside each Linux distro's container.
       - name: Unit tests
         run: cargo test --locked --lib --bins --test lib --test decision_api
