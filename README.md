@@ -1,5 +1,11 @@
 # Continuum For Software Supply Chain
 
+[![ci](https://github.com/AWS-Continuum/continuum-supply-chain-firewall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AWS-Continuum/continuum-supply-chain-firewall/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@aws-continuum/continuum-supply-chain-firewall)](https://www.npmjs.com/package/@aws-continuum/continuum-supply-chain-firewall)
+[![PyPI](https://img.shields.io/pypi/v/aws-continuum-supply-chain-firewall)](https://pypi.org/project/aws-continuum-supply-chain-firewall/)
+[![crates.io](https://img.shields.io/crates/v/continuum-supply-chain-firewall)](https://crates.io/crates/continuum-supply-chain-firewall)
+[![RubyGems](https://img.shields.io/gem/v/continuum-supply-chain-firewall)](https://rubygems.org/gems/continuum-supply-chain-firewall)
+
 Continuum For Software Supply Chain blocks malicious packages at install time.
 Its command-line tool, Continuum Supply Chain Firewall (`cscf`), runs the
 package-manager command you already use. As the package manager downloads each
@@ -57,6 +63,7 @@ Install `cscf` from your preferred public package registry.
 npm install -g @aws-continuum/continuum-supply-chain-firewall
 pip install aws-continuum-supply-chain-firewall
 cargo install continuum-supply-chain-firewall
+gem install continuum-supply-chain-firewall
 ```
 
 Confirm the install:
