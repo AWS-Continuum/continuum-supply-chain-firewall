@@ -34,7 +34,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.NPM_TEST_PUBLISH_ROLE_ARN }}
+          role-to-assume: ${{ secrets.NPM_TEST_PUBLISH_ROLE_ARN }}
           aws-region: us-east-1
           mask-aws-account-id: true
 

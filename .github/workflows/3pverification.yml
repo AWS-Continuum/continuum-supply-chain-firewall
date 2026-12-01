@@ -35,7 +35,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       - name: Build
         run: scripts/build.sh x86_64-unknown-linux-musl
@@ -56,7 +56,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      AWS_ENDPOINT_URL_CONTINUUM: ${{ vars.VERIFICATION_ENDPOINT }}
+      AWS_ENDPOINT_URL_CONTINUUM: ${{ secrets.VERIFICATION_ENDPOINT }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -72,19 +72,21 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.VERIFICATION_ROLE_ARN }}
+          role-to-assume: ${{ secrets.VERIFICATION_ROLE_ARN }}
           aws-region: us-east-1
           audience: sts.amazon.com
 
       # A non-production endpoint's certificate can chain to a CA that runners
       # don't trust. Only cscf's decision service client reads SSL_CERT_FILE.
+      # A step's if can't read secrets, so the step checks it.
       - name: Trust the decision service CA
-        if: vars.VERIFICATION_CA_CERT != ''
         env:
-          VERIFICATION_CA_CERT: ${{ vars.VERIFICATION_CA_CERT }}
+          VERIFICATION_CA_CERT: ${{ secrets.VERIFICATION_CA_CERT }}
         run: |
-          printf '%s\n' "$VERIFICATION_CA_CERT" >"$RUNNER_TEMP/verification-ca.pem"
-          echo "VERIFICATION_CA_FILE=$RUNNER_TEMP/verification-ca.pem" >>"$GITHUB_ENV"
+          if [ -n "$VERIFICATION_CA_CERT" ]; then
+            printf '%s\n' "$VERIFICATION_CA_CERT" >"$RUNNER_TEMP/verification-ca.pem"
+            echo "VERIFICATION_CA_FILE=$RUNNER_TEMP/verification-ca.pem" >>"$GITHUB_ENV"
+          fi
 
       # cscf exits non-zero when a crate is blocked or gets no verdict, which
       # fails the job before anything is built.
@@ -140,7 +142,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       - name: Download vendored crates
         uses: actions/download-artifact@v8

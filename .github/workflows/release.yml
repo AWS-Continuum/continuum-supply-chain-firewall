@@ -14,6 +14,7 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+    secrets: inherit
 
   package:
     needs: build
@@ -22,14 +23,17 @@ jobs:
   npm:
     needs: build
     uses: ./.github/workflows/npm.yml
+    secrets: inherit
 
   wheel:
     needs: build
     uses: ./.github/workflows/wheel.yml
+    secrets: inherit
 
   gem:
     needs: build
     uses: ./.github/workflows/gem.yml
+    secrets: inherit
 
   # Publishing runs only when the workflow is started from a release tag, and
   # each registry waits for a reviewer to approve its environment. A run from a
