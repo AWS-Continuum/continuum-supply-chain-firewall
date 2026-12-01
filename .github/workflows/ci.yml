@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -62,9 +63,21 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
+      # Pushes to main also run the decision service tests against the live
+      # service.
+      - name: Configure AWS credentials
+        if: github.ref == 'refs/heads/main' && runner.os == 'Linux'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.VERIFICATION_ROLE_ARN }}
+          aws-region: us-east-1
+          audience: sts.amazon.com
+
       # The end-to-end tests (tests/e2e/) need real package managers and
       # run in e2e-linux.yml, inside each Linux distro's container.
       - name: Unit tests
+        env:
+          CSCF_RUN_DECISION_API_TESTS: ${{ github.ref == 'refs/heads/main' && runner.os == 'Linux' && '1' || '' }}
         run: cargo test --locked --lib --bins --test lib --test decision_api
 
   secrets:
