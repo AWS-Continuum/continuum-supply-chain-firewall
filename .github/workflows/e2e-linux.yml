@@ -45,7 +45,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       # The dependencies are rebuilt only when Cargo.lock changes. Saving only
       # from main keeps the caches under the 10 GB a repository gets by default.
@@ -102,7 +102,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       - name: Download
         uses: actions/download-artifact@v8

@@ -38,7 +38,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       # Without a token, download-artifact reads this run's artifacts.
       - name: Download executables
@@ -113,7 +113,7 @@ jobs:
       - name: Log in to ECR Public
         uses: ./.github/actions/ecr-public-login
         with:
-          role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
+          role-to-assume: ${{ secrets.ECR_PUBLIC_ROLE_ARN }}
 
       - name: Download wheels
         uses: actions/download-artifact@v8
