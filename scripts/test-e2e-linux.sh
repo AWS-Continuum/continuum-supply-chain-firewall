@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Usage: scripts/test-e2e-linux.sh [linux/amd64|linux/arm64]
-#        scripts/test-e2e-linux.sh build <platform> <tarball>
+#        scripts/test-e2e-linux.sh build <platform> <tarball> [<cache-dir>]
 #        scripts/test-e2e-linux.sh test <platform> <tarball> <distro>
 #
 # Runs the e2e tests in each target distro container, on both platforms or
@@ -12,10 +12,12 @@
 # that distro ships, and with CI=1 so a missing tool or unreachable registry
 # fails instead of skipping. Needs Docker.
 #
-# "build" writes one platform's test binaries to a tarball, and "test" runs
-# them in one distro: amazonlinux, debian, ubuntu, sles or alpine. CI runs
-# each distro in its own job this way. npm10, npm11 and npm12 run only the
-# tests that use npm or Node.js, with the latest release of that npm major.
+# "build" writes one platform's test binaries to a tarball, keeping the
+# target directory and crate registry in <cache-dir> when one is given so a
+# CI cache can carry them between runs. "test" runs them in one distro:
+# amazonlinux, debian, ubuntu, sles or alpine. CI runs each distro in its own
+# job this way. npm10, npm11 and npm12 run only the tests that use npm or
+# Node.js, with the latest release of that npm major.
 
 set -uo pipefail
 
@@ -23,7 +25,7 @@ DISTROS=(amazonlinux debian ubuntu sles alpine npm10 npm11 npm12)
 usage() {
   local IFS='|'
   echo "usage: $0 [linux/amd64|linux/arm64]" >&2
-  echo "       $0 build linux/amd64|linux/arm64 <tarball>" >&2
+  echo "       $0 build linux/amd64|linux/arm64 <tarball> [<cache-dir>]" >&2
   echo "       $0 test linux/amd64|linux/arm64 <tarball> ${DISTROS[*]}" >&2
   exit 2
 }
@@ -32,8 +34,8 @@ case "${1:-}" in
   "") PLATFORMS=(linux/amd64 linux/arm64) ;;
   linux/amd64 | linux/arm64) PLATFORMS=("$1") ;;
   build)
-    [ $# = 3 ] || usage
-    MODE=build PLATFORMS=("$2") TARBALL=$3
+    [ $# = 3 ] || [ $# = 4 ] || usage
+    MODE=build PLATFORMS=("$2") TARBALL=$3 CACHE=${4:-}
     ;;
   test)
     [ $# = 4 ] || usage
@@ -62,13 +64,19 @@ NODE=public.ecr.aws/docker/library/node:24-alpine
 
 # Builds the e2e test binary into the volume and lists it in /e2e/tests as
 # "<name> <path>".
-# The target directory is in a volume, not a bind mount: on Docker Desktop,
-# rustc failed to find crate metadata written moments earlier on a bind mount.
+# The target directory is in a volume, not a bind mount, unless a cache
+# directory is given: on Docker Desktop, rustc failed to find crate metadata
+# written moments earlier on a bind mount.
 build() {
   local platform=$1 volume=$2
+  local mounts=(-v "$volume-registry:/usr/local/cargo/registry")
+  if [ -n "${CACHE:-}" ]; then
+    mkdir -p "$CACHE/target" "$CACHE/registry"
+    mounts=(-v "$CACHE/target:/e2e/target" -v "$CACHE/registry:/usr/local/cargo/registry")
+  fi
   "$REPO_DIR/scripts/docker-pull.sh" --platform "$platform" "$RUST"
   docker run --rm --pull never --platform "$platform" -v "$REPO_DIR:/src:ro" -w /src \
-    -v "$volume:/e2e" -v "$volume-registry:/usr/local/cargo/registry" \
+    -v "$volume:/e2e" "${mounts[@]}" \
     -e CARGO_TARGET_DIR=/e2e/target -e CARGO_PROFILE_DEV_DEBUG=0 -e CARGO_INCREMENTAL=0 \
     "$RUST" sh -c '
       set -eo pipefail
@@ -89,8 +97,11 @@ build() {
 # Writes the test list, the test binaries and cscf from the volume to a
 # tarball under their /e2e paths, which the tests have compiled in.
 pack() {
-  local platform=$1 volume=$2 tarball=$3
-  docker run --rm --pull never --platform "$platform" -v "$volume:/e2e:ro" -w /e2e "$RUST" \
+  local platform=$1 volume=$2 tarball=$3 mounts=()
+  if [ -n "${CACHE:-}" ]; then
+    mounts=(-v "$CACHE/target:/e2e/target:ro")
+  fi
+  docker run --rm --pull never --platform "$platform" -v "$volume:/e2e:ro" "${mounts[@]}" -w /e2e "$RUST" \
     sh -c 'tar -cf - tests target/debug/cscf $(cut -d " " -f 2 tests | sed "s|^/e2e/||")' >"$tarball"
 }
 

@@ -47,8 +47,24 @@ jobs:
         with:
           role-to-assume: ${{ vars.ECR_PUBLIC_ROLE_ARN }}
 
+      # The dependencies are rebuilt only when Cargo.lock changes. Saving only
+      # from main keeps the caches under the 10 GB a repository gets by default.
+      - name: Restore the build cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/e2e-cache
+          key: e2e-build-${{ matrix.runner }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: e2e-build-${{ matrix.runner }}-
+
       - name: Build
-        run: scripts/test-e2e-linux.sh build ${{ matrix.platform }} "$RUNNER_TEMP/e2e.tar"
+        run: scripts/test-e2e-linux.sh build ${{ matrix.platform }} "$RUNNER_TEMP/e2e.tar" "$RUNNER_TEMP/e2e-cache"
+
+      - name: Save the build cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/e2e-cache
+          key: e2e-build-${{ matrix.runner }}-${{ hashFiles('Cargo.lock') }}
 
       # A tarball keeps the executable bits, which a zipped artifact drops.
       - name: Upload
