@@ -118,7 +118,7 @@ jobs:
         run: npm install -g npm@11
 
       - name: Publish
-        run: npm publish packages/*.tgz --access public
+        run: npm publish ./packages/*.tgz --access public
 
   publish-crates:
     needs: publish-npm
