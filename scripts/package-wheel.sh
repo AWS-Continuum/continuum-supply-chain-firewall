@@ -4,9 +4,6 @@
 #
 # Usage: scripts/package-wheel.sh <dist-dir> <out-dir>
 #
-# With WHEEL_DEV_NUMBER set, the version gets a .dev<number> suffix, so a test
-# registry that takes each version once can take every build.
-#
 # Writes an aws-continuum-supply-chain-firewall wheel for each platform tag of
 # each built executable. The Linux executables are static, so one build
 # serves both manylinux and musllinux. macOS tags use Rust's minimum
@@ -27,9 +24,6 @@ case "${BASH_REMATCH[3]}" in
   rc) WHEEL_VERSION="${BASH_REMATCH[1]}rc${BASH_REMATCH[4]}" ;;
   *) WHEEL_VERSION="${BASH_REMATCH[1]}" ;;
 esac
-if [ -n "${WHEEL_DEV_NUMBER:-}" ]; then
-  WHEEL_VERSION="$WHEEL_VERSION.dev$WHEEL_DEV_NUMBER"
-fi
 
 built=0
 while read -r target tags; do
