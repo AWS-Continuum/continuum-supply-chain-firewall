@@ -1482,6 +1482,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+** aws-sdk-continuum - https://crates.io/crates/aws-sdk-continuum
 ** aws-sdk-sso - https://crates.io/crates/aws-sdk-sso
 ** aws-sdk-ssooidc - https://crates.io/crates/aws-sdk-ssooidc
 ** aws-sdk-sts - https://crates.io/crates/aws-sdk-sts

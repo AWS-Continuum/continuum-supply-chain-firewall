@@ -17,6 +17,7 @@
 "aws-lc-rs","ISC AND (Apache-2.0 OR ISC)"
 "aws-lc-sys","ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)"
 "aws-runtime","Apache-2.0"
+"aws-sdk-continuum","Apache-2.0"
 "aws-sdk-sso","Apache-2.0"
 "aws-sdk-ssooidc","Apache-2.0"
 "aws-sdk-sts","Apache-2.0"

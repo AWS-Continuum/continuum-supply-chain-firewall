@@ -240,6 +240,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "aws-sdk-continuum"
+version = "1.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9e331c7a6a663cde83fc07566e55f29c7c2301f03bf6853b6ba0fccec79b352f"
+dependencies = [
+ "arc-swap",
+ "aws-credential-types",
+ "aws-runtime",
+ "aws-smithy-async",
+ "aws-smithy-http",
+ "aws-smithy-json",
+ "aws-smithy-observability",
+ "aws-smithy-runtime",
+ "aws-smithy-runtime-api",
+ "aws-smithy-schema",
+ "aws-smithy-types",
+ "aws-types",
+ "bytes",
+ "fastrand",
+ "http",
+ "regex-lite",
+ "tracing",
+]
+
+[[package]]
 name = "aws-sdk-sso"
 version = "1.123.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -758,21 +783,11 @@ version = "1.0.1"
 dependencies = [
  "aws-config",
  "aws-credential-types",
- "aws-runtime",
- "aws-smithy-async",
- "aws-smithy-http",
+ "aws-sdk-continuum",
  "aws-smithy-http-client",
- "aws-smithy-json",
- "aws-smithy-observability",
- "aws-smithy-runtime",
  "aws-smithy-runtime-api",
- "aws-smithy-schema",
- "aws-smithy-types",
  "aws-types",
- "bytes",
- "fastrand",
  "futures-util",
- "http",
  "http-body-util",
  "httpmock",
  "hyper",
@@ -780,7 +795,6 @@ dependencies = [
  "p12-keystore",
  "proptest",
  "rcgen",
- "regex-lite",
  "reqwest",
  "rustix",
  "rustls",
