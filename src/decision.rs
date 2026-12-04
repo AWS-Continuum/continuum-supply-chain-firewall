@@ -3,20 +3,17 @@
 
 //! Client for the Supply Chain Decision API.
 
-pub mod client;
-
 use aws_credential_types::provider::error::CredentialsError;
-use client as decision_api;
-use decision_api::config::AppName;
-use decision_api::config::interceptors::InterceptorContext;
-use decision_api::config::retry::{
+use aws_sdk_continuum::config::AppName;
+use aws_sdk_continuum::config::interceptors::InterceptorContext;
+use aws_sdk_continuum::config::retry::{
     ClassifyRetry, RetryAction, RetryConfig, RetryPartition, TokenBucket,
 };
-use decision_api::error::SdkError;
-use decision_api::operation::create_package_decision::{
+use aws_sdk_continuum::error::SdkError;
+use aws_sdk_continuum::operation::create_package_decision::{
     CreatePackageDecisionError, CreatePackageDecisionOutput,
 };
-use decision_api::types::{EnforcementMode, PackageAction};
+use aws_sdk_continuum::types::{EnforcementMode, PackageAction};
 
 use crate::purl::Purl;
 use crate::verdict::{Verdict, VerdictError, VerdictProvider};
@@ -34,7 +31,7 @@ fn cscf_app_name() -> AppName {
 /// A client for the Supply Chain Decision API.
 #[derive(Clone, Debug)]
 pub struct DecisionClient {
-    client: decision_api::Client,
+    client: aws_sdk_continuum::Client,
 }
 
 /// Fails when the AWS configuration names no Region, which every lookup is signed for.
@@ -68,7 +65,7 @@ impl DecisionClient {
     }
 
     fn with_config(sdk_config: &aws_types::SdkConfig) -> DecisionClient {
-        let config = decision_api::config::Builder::from(sdk_config)
+        let config = aws_sdk_continuum::config::Builder::from(sdk_config)
             .app_name(cscf_app_name())
             .retry_config(RetryConfig::standard().with_max_attempts(MAX_ATTEMPTS))
             // Concurrent lookups drain the SDK's shared retry quota even when their
@@ -81,7 +78,7 @@ impl DecisionClient {
             .retry_classifier(RetryOnTooManyRequests)
             .build();
         DecisionClient {
-            client: decision_api::Client::from_conf(config),
+            client: aws_sdk_continuum::Client::from_conf(config),
         }
     }
 }
@@ -158,7 +155,7 @@ fn audit_denial(output: &CreatePackageDecisionOutput) -> Option<String> {
 
 fn map_create_error(error: SdkError<CreatePackageDecisionError>) -> VerdictError {
     match error.as_service_error() {
-        Some(CreatePackageDecisionError::AccessDeniedError(e)) => {
+        Some(CreatePackageDecisionError::AccessDeniedException(e)) => {
             VerdictError::Unauthenticated(format!("{e:?}"))
         }
         _ if is_authentication_failure(&error) => {
@@ -186,9 +183,9 @@ fn is_authentication_failure(error: &SdkError<CreatePackageDecisionError>) -> bo
 mod tests {
     use super::*;
     use aws_credential_types::provider::future;
+    use aws_sdk_continuum::config::{Credentials, ProvideCredentials, SharedCredentialsProvider};
+    use aws_sdk_continuum::types::DecisionReason;
     use aws_smithy_runtime_api::client::dns::{DnsFuture, ResolveDns};
-    use decision_api::config::{Credentials, ProvideCredentials, SharedCredentialsProvider};
-    use decision_api::types::DecisionReason;
 
     #[test]
     fn user_agent_app_name_tracks_cscf_version() {
@@ -291,8 +288,8 @@ mod tests {
         region: &'static str,
         credentials: SharedCredentialsProvider,
     ) -> DecisionClient {
+        use aws_sdk_continuum::config::{BehaviorVersion, Region};
         use aws_smithy_http_client::tls;
-        use decision_api::config::{BehaviorVersion, Region};
         // The SDK prefixes the host with `data-`, which an IP address can't
         // take, so the mock is reached by a name that resolves to loopback.
         let http_client = aws_smithy_http_client::Builder::new()
@@ -538,7 +535,7 @@ mod tests {
 
     #[test]
     fn a_lookup_without_a_region_fails_before_it_is_sent() {
-        use decision_api::config::BehaviorVersion;
+        use aws_sdk_continuum::config::BehaviorVersion;
         let server = httpmock::MockServer::start();
         let create = server.mock(|when, then| {
             when.method(httpmock::Method::POST);

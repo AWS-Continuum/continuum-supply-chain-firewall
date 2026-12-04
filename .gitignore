@@ -24,11 +24,6 @@
 # Vendored/nested crate build artifacts
 **/target/
 
-# Gradle output if someone builds codegen/ directly instead of running
-# scripts/generate-decision-client.sh.
-/codegen/build/
-/codegen/.gradle/
-
 # Node dependency trees and vendored native binaries under packaging/integration
 # helpers — build outputs, never committed to this crate.
 **/node_modules/

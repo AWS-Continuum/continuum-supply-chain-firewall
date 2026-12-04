@@ -15,10 +15,8 @@ service, and blocks the ones it denies. The crate is
   of download requests to pURLs. `src/pm.rs` registers them.
 - `src/proxy/` holds the two inspection backends: the TLS-intercepting proxy
   and the registry facade.
-- `src/decision.rs` calls the decision service through the generated client in
-  `src/decision/client`. Don't edit that module; change `codegen/model` and run
-  `scripts/generate-decision-client.sh`. Its lint allowances come from that
-  script, and are the only `#[allow(...)]` the code style below permits.
+- `src/decision.rs` calls the decision service through the AWS SDK for Rust
+  crate `aws-sdk-continuum`.
 
 Use "Continuum For Software Supply Chain" in titles and opening sentences. Use
 "Continuum Supply Chain Firewall" when naming the firewall, and `cscf` for its
@@ -124,8 +122,6 @@ and need AWS credentials and a Region. The AWS SDK picks the endpoint unless
 - An adapter change needs its matching test from the supported-manager map.
 - Proxy and verdict behavior needs relevant fail-open or throttle coverage in
   `tests/e2e/fail_open.rs` and `tests/e2e/throttle.rs`.
-- A decision-client change starts in `codegen/model`. Regenerate the client,
-  then run the full build and test loop.
 - A package-format change needs its package script and the matching package test
   script under `scripts/`.
 - A README-only change needs `git diff --check`. Run the full loop before a
