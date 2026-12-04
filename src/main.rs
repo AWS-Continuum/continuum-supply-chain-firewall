@@ -54,9 +54,9 @@ fn run(request: PkgRequest) -> ExitCode {
 
     if let Some(setting) = manager.configured_proxy(&request) {
         error!(
-            "cscf doesn't support a proxy set in {id}'s own configuration ({setting}). \
-             Remove it and set HTTPS_PROXY instead: cscf sends {id} through itself and \
-             reaches the registry through HTTPS_PROXY.",
+            "cscf doesn't support a proxy setting in {id}'s own configuration ({setting}). \
+             Remove it and set HTTPS_PROXY or NO_PROXY instead: cscf sends {id} through \
+             itself and reaches the registry through HTTPS_PROXY and NO_PROXY.",
             id = manager.id()
         );
         return ExitCode::FAILURE;

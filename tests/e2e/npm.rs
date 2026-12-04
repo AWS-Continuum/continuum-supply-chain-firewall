@@ -484,16 +484,26 @@ fn corporate_ca_pem() -> String {
 /// Installs the canary with `npmrc` as the user's npmrc, and checks that npm
 /// still trusted cscf's proxy, so cscf saw and blocked the download.
 fn assert_canary_blocked_with_user_npmrc(label: &str, npmrc: &str) {
+    assert_canary_blocked_with_user_npmrc_and_env(label, npmrc, &[]);
+}
+
+/// Like [`assert_canary_blocked_with_user_npmrc`], with `extra_env` set for cscf.
+fn assert_canary_blocked_with_user_npmrc_and_env(
+    label: &str,
+    npmrc: &str,
+    extra_env: &[(&str, &str)],
+) {
     let server = MockServer::start();
     let canary_lookup = mount_verdict_api_denying(&server, CANARY_PURL);
     let project = NpmProject::new(label);
     std::fs::write(project.home.path().join(".npmrc"), npmrc).expect("write .npmrc");
 
-    let output = run_cscf(
+    let output = run_cscf_with_env(
         "npm",
         &project.install_args(CANARY_TARBALL),
         &server.base_url(),
         project.home.path(),
+        extra_env,
     )
     .expect("spawn cscf");
 
@@ -526,4 +536,92 @@ fn an_inline_ca_in_the_user_npmrc_keeps_npm_trusting_cscf() {
     }
     let pem = corporate_ca_pem().lines().collect::<Vec<_>>().join("\\n");
     assert_canary_blocked_with_user_npmrc("npm-npmrc-ca", &format!("ca=\"{pem}\"\n"));
+}
+
+/// Installs the canary with `npmrc` as the user's npmrc, and checks that cscf
+/// named its `noproxy` and stopped before npm started.
+fn assert_noproxy_in_the_user_npmrc_stops_npm(label: &str, npmrc_contents: &str) {
+    let server = MockServer::start();
+    let project = NpmProject::new(label);
+    let npmrc = project.home.path().join(".npmrc");
+    std::fs::write(&npmrc, npmrc_contents).expect("write .npmrc");
+
+    let output = run_cscf(
+        "npm",
+        &project.install_args(CANARY_TARBALL),
+        &server.base_url(),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
+
+    assert_stopped_before_the_package_manager(
+        &output,
+        &project.home,
+        &format!("noproxy in {}", npmrc.display()),
+    );
+}
+
+#[test]
+fn noproxy_with_strict_ssl_off_in_the_user_npmrc_stops_the_run_before_npm_starts() {
+    if find_tool("npm").is_none() {
+        skip_or_fail_missing_tool("npm", "npm npmrc noproxy e2e");
+        return;
+    }
+    assert_noproxy_in_the_user_npmrc_stops_npm(
+        "npm-npmrc-noproxy",
+        "noproxy=registry.npmjs.org\nstrict-ssl=false\n",
+    );
+}
+
+#[test]
+fn noproxy_with_an_empty_strict_ssl_in_the_user_npmrc_stops_the_run_before_npm_starts() {
+    // npm turns certificate checks off for an empty strict-ssl, yet lists it as true.
+    if find_tool("npm").is_none() {
+        skip_or_fail_missing_tool("npm", "npm npmrc noproxy empty strict-ssl e2e");
+        return;
+    }
+    assert_noproxy_in_the_user_npmrc_stops_npm(
+        "npm-npmrc-noproxy-empty-strict-ssl",
+        "noproxy=registry.npmjs.org\nstrict-ssl=\n",
+    );
+}
+
+#[test]
+fn noproxy_with_strict_ssl_off_in_the_environment_stops_the_run_before_npm_starts() {
+    if find_tool("npm").is_none() {
+        skip_or_fail_missing_tool("npm", "npm environment noproxy e2e");
+        return;
+    }
+    let server = MockServer::start();
+    let project = NpmProject::new("npm-env-noproxy");
+
+    let output = run_cscf_with_env(
+        "npm",
+        &project.install_args(CANARY_TARBALL),
+        &server.base_url(),
+        project.home.path(),
+        &[
+            ("npm_config_noproxy", "registry.npmjs.org"),
+            ("npm_config_strict_ssl", "false"),
+        ],
+    )
+    .expect("spawn cscf");
+
+    assert_stopped_before_the_package_manager(
+        &output,
+        &project.home,
+        "noproxy from an npm_config_ environment variable",
+    );
+}
+
+#[test]
+fn no_proxy_with_strict_ssl_off_still_sends_npm_through_cscf() {
+    if !npm_available("npm NO_PROXY with strict-ssl off e2e") {
+        return;
+    }
+    assert_canary_blocked_with_user_npmrc_and_env(
+        "npm-no-proxy-strict-ssl-off",
+        "strict-ssl=false\n",
+        &[("NO_PROXY", "registry.npmjs.org")],
+    );
 }
