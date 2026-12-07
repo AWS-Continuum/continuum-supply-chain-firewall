@@ -176,6 +176,20 @@ distro_test() {
 APT_TOOLS="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
 --no-install-recommends ca-certificates npm python3-pip golang-go maven default-jdk-headless ruby cargo git"
 
+# SUSE's CDN can serve a repo index and its signature from different updates
+# for a while, and zypper rejects the pair. A later download matches.
+zypper_install() {
+  # shellcheck disable=SC2016 # expanded by the container's shell
+  printf 'delay=60
+until zypper -q --non-interactive install %s; do
+  [ "$delay" -le 480 ] || exit 1
+  echo "zypper install failed, retrying in ${delay}s" >&2
+  zypper -q --non-interactive clean --all
+  sleep "$delay"
+  delay=$((delay * 2))
+done' "$*"
+}
+
 # Runs the e2e tests in the distro named $3 against the binaries in $2, a
 # volume or a host directory.
 test_distro() {
@@ -188,8 +202,8 @@ python3-pip python3-setuptools golang maven-amazon-corretto21 ruby3.2 ruby3.2-ru
     debian) distro_test "$platform" "$binaries" "$DEBIAN" "$APT_TOOLS" "--skip nuget::" ;;
     ubuntu) distro_test "$platform" "$binaries" "$UBUNTU" "$APT_TOOLS dotnet-sdk-8.0" "" ;;
     sles)
-      distro_test "$platform" "$binaries" "$SLES" "zypper -q --non-interactive install nodejs22 npm22 \
-python3-pip go maven java-21-openjdk-devel ruby cargo git" "--skip nuget::"
+      distro_test "$platform" "$binaries" "$SLES" "$(zypper_install nodejs22 npm22 \
+        python3-pip go maven java-21-openjdk-devel ruby cargo git)" "--skip nuget::"
       ;;
     alpine)
       distro_test "$platform" "$binaries" "$ALPINE" "apk add --no-cache -q nodejs npm py3-pip go maven \
