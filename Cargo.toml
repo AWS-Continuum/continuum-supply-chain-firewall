@@ -40,7 +40,7 @@ http-body-util = "0.1"
 # system's store (or SSL_CERT_FILE and SSL_CERT_DIR instead, when set), where a
 # TLS-inspecting network or a private registry puts its CA.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "stream"] }
-rcgen = "0.13"
+rcgen = "0.14"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 rustls-pki-types = "1"
