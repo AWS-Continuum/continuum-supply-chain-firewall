@@ -61,7 +61,7 @@ aws-types = "1"
 tempfile = "3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-p12-keystore = "0.3"
+p12-keystore = "0.4"
 
 # Forwards SIGTERM to the package manager; std can only send SIGKILL.
 [target.'cfg(unix)'.dependencies]
