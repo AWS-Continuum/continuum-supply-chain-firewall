@@ -70,7 +70,7 @@ rustix = { version = "1", features = ["process"] }
 [dev-dependencies]
 aws-smithy-http-client = { version = "1", features = ["rustls-aws-lc"] }
 aws-smithy-runtime-api = { version = "1", features = ["client"] }
-httpmock = "0.8"
+httpmock = "0.9"
 proptest = "1"
 serde_json = "1"
 x509-parser = "0.18"
