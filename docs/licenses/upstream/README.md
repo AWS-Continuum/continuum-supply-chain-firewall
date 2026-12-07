@@ -12,7 +12,6 @@ from, which the crate's `.cargo_vcs_info.json` names.
 | base64-simd | 0.8.0 | https://github.com/Nugine/simd | d74c030d9dc4f3cae02146d1f497ff62726ef09a |
 | p12-keystore | 0.3.1 | https://github.com/ancwrd1/p12-keystore | 59114f5048a1487866be55dc8cd2608cf4573bfa |
 | vsimd | 0.8.0 | https://github.com/Nugine/simd | d74c030d9dc4f3cae02146d1f497ff62726ef09a |
-| yasna | 0.5.2 | https://github.com/qnighy/yasna.rs | b7e65f9a4c317494cce2d18ea02b3d6eaaea7985 |
 
 p12-keystore's repository has no license file at that commit. Its folder has
 only a README, and it gets the `docs/licenses/` texts of the licenses it
