@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use rcgen::{
-    BasicConstraints, Certificate, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa,
-    KeyPair, KeyUsagePurpose, SanType,
+    BasicConstraints, CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
+    KeyUsagePurpose, SanType,
 };
 
 // Long enough for any install, short enough that a CA left behind by a killed
@@ -20,7 +20,7 @@ const BACKDATE: Duration = Duration::from_secs(60 * 60);
 
 /// Certificate authority that signs one session's leaf certificates.
 pub struct CertificateAuthority {
-    certificate: Certificate,
+    params: CertificateParams,
     key_pair: KeyPair,
     certificate_pem: String,
     certificate_path: PathBuf,
@@ -93,22 +93,25 @@ impl CertificateAuthority {
     /// Generates and persists a fresh CA for this session.
     pub fn create(common_name: &str, paths: &CaPaths) -> Result<Self, CaError> {
         let key_pair = KeyPair::generate().map_err(|e| CaError::Generation(e.to_string()))?;
-        let certificate = Self::build_ca_certificate(common_name, &key_pair)?;
-        let certificate_pem = certificate.pem();
+        let params = Self::build_ca_params(common_name)?;
+        let certificate_pem = params
+            .self_signed(&key_pair)
+            .map_err(|e| CaError::Generation(e.to_string()))?
+            .pem();
 
         // Restrict the interception key to its owner even within the private workspace.
         write_file(&paths.certificate, certificate_pem.as_bytes())?;
         write_private_file(&paths.key, key_pair.serialize_pem().as_bytes())?;
 
         Ok(CertificateAuthority {
-            certificate,
+            params,
             key_pair,
             certificate_pem,
             certificate_path: paths.certificate.clone(),
         })
     }
 
-    fn build_ca_certificate(common_name: &str, key_pair: &KeyPair) -> Result<Certificate, CaError> {
+    fn build_ca_params(common_name: &str) -> Result<CertificateParams, CaError> {
         let mut params = CertificateParams::new(Vec::<String>::new())
             .map_err(|e| CaError::Generation(e.to_string()))?;
         set_validity(&mut params, SystemTime::now())?;
@@ -124,9 +127,7 @@ impl CertificateAuthority {
         params
             .distinguished_name
             .push(DnType::OrganizationName, "Continuum Supply Chain Firewall");
-        params
-            .self_signed(key_pair)
-            .map_err(|e| CaError::Generation(e.to_string()))
+        Ok(params)
     }
 
     /// The CA certificate in PEM form.
@@ -149,15 +150,18 @@ impl CertificateAuthority {
         }
         let mut params = CertificateParams::new(vec![host.to_string()])
             .map_err(|e| CaError::Generation(e.to_string()))?;
-        params.not_before = self.certificate.params().not_before;
-        params.not_after = self.certificate.params().not_after;
+        params.not_before = self.params.not_before;
+        params.not_after = self.params.not_after;
         params.distinguished_name.push(DnType::CommonName, host);
         params.subject_alt_names = vec![san_for_host(host)?];
         params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
 
         let leaf_key = KeyPair::generate().map_err(|e| CaError::Generation(e.to_string()))?;
         let leaf_certificate = params
-            .signed_by(&leaf_key, &self.certificate, &self.key_pair)
+            .signed_by(
+                &leaf_key,
+                &Issuer::from_params(&self.params, &self.key_pair),
+            )
             .map_err(|e| CaError::Generation(e.to_string()))?;
 
         Ok(LeafCertificate {
@@ -403,5 +407,59 @@ mod tests {
             .value;
         assert!(constraints.ca);
         assert_eq!(constraints.path_len_constraint, Some(0));
+    }
+
+    #[test]
+    fn leaves_name_the_ca_as_their_issuer() {
+        let (_dir, paths) = session_paths();
+        let ca = CertificateAuthority::create("cscf-ca", &paths).unwrap();
+        let leaf = ca.mint_leaf("registry.npmjs.org").unwrap();
+
+        let ca_pem = parse_certificate(ca.certificate_pem());
+        let ca_certificate = ca_pem.parse_x509().unwrap();
+        let leaf_pem = parse_certificate(&leaf.certificate_pem);
+        let leaf_certificate = leaf_pem.parse_x509().unwrap();
+        assert_eq!(
+            leaf_certificate.issuer().as_raw(),
+            ca_certificate.subject().as_raw()
+        );
+    }
+
+    #[test]
+    fn leaves_verify_against_the_ca() {
+        use rustls::client::WebPkiServerVerifier;
+        use rustls::client::danger::ServerCertVerifier;
+        use rustls_pki_types::{CertificateDer, ServerName, UnixTime};
+        use std::sync::Arc;
+
+        fn der(pem: &str) -> CertificateDer<'static> {
+            rustls_pemfile::certs(&mut pem.as_bytes())
+                .next()
+                .unwrap()
+                .unwrap()
+        }
+
+        let (_dir, paths) = session_paths();
+        let ca = CertificateAuthority::create("cscf-ca", &paths).unwrap();
+        let mut roots = rustls::RootCertStore::empty();
+        roots.add(der(ca.certificate_pem())).unwrap();
+        // Installs the process-default crypto provider the verifier builds with.
+        crate::proxy::tls::server_config_for_host(&ca, "registry.npmjs.org").unwrap();
+        let verifier = WebPkiServerVerifier::builder(Arc::new(roots))
+            .build()
+            .unwrap();
+
+        for host in ["registry.npmjs.org", "140.82.112.3"] {
+            let leaf = ca.mint_leaf(host).unwrap();
+            verifier
+                .verify_server_cert(
+                    &der(&leaf.certificate_pem),
+                    &[],
+                    &ServerName::try_from(host).unwrap(),
+                    &[],
+                    UnixTime::now(),
+                )
+                .unwrap_or_else(|e| panic!("leaf for {host} must chain to the CA: {e}"));
+        }
     }
 }
