@@ -76,19 +76,20 @@ pub fn shared(config: ServerConfig) -> Arc<ServerConfig> {
     Arc::new(config)
 }
 
-/// Install the `ring` crypto provider as the process default, once.
+/// Install the `aws-lc-rs` crypto provider as the process default, once.
 ///
-/// The dependency tree contains two rustls crypto backends (`ring`, which we
-/// enable, and `aws-lc-rs`, pulled in transitively by the AWS SDK stack), so
-/// rustls cannot auto-select one and panics on first use unless a default is
-/// installed. We pick `ring` explicitly. `install_default` errors if a provider
-/// is already installed, which is fine — we only need one to win the race, so
-/// the result is intentionally ignored.
+/// The dependency tree enables both rustls crypto backends (`aws-lc-rs` here
+/// and in the AWS SDK stack, `ring` through reqwest), so rustls cannot
+/// auto-select one and panics on first use unless a default is installed. We
+/// pick `aws-lc-rs` because it offers the X25519MLKEM768 post-quantum hybrid
+/// key exchange and `ring` does not. `install_default` errors if a provider is
+/// already installed, which is fine — we only need one to win the race, so the
+/// result is intentionally ignored.
 fn install_crypto_provider() {
     use std::sync::Once;
     static INSTALL: Once = Once::new();
     INSTALL.call_once(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     });
 }
 
@@ -128,5 +129,134 @@ mod tests {
         let ca = test_ca();
         let err = server_config_for_host(&ca, "").unwrap_err();
         assert!(matches!(err, TlsError::Ca(_)));
+    }
+
+    use rustls::crypto::aws_lc_rs::{self, cipher_suite, kx_group};
+    use rustls::crypto::{CryptoProvider, SupportedKxGroup};
+    use rustls::{ClientConfig, ClientConnection, ServerConnection, SupportedCipherSuite};
+
+    const HOST: &str = "registry.npmjs.org";
+
+    struct Negotiated {
+        version: rustls::ProtocolVersion,
+        group: rustls::NamedGroup,
+        suite: rustls::CipherSuite,
+        alpn: Option<Vec<u8>>,
+        kind: rustls::HandshakeKind,
+    }
+
+    fn handshake(
+        versions: &[&'static rustls::SupportedProtocolVersion],
+        kx_groups: Vec<&'static dyn SupportedKxGroup>,
+        cipher_suites: Vec<SupportedCipherSuite>,
+    ) -> Negotiated {
+        let ca = test_ca();
+        let server_config = shared(server_config_for_host(&ca, HOST).unwrap());
+
+        let mut roots = rustls::RootCertStore::empty();
+        roots
+            .add(parse_single_cert(ca.certificate_pem()).unwrap())
+            .unwrap();
+        let provider = CryptoProvider {
+            kx_groups,
+            cipher_suites,
+            ..aws_lc_rs::default_provider()
+        };
+        let mut client_config = ClientConfig::builder_with_provider(Arc::new(provider))
+            .with_protocol_versions(versions)
+            .unwrap()
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        client_config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+
+        let mut client =
+            ClientConnection::new(Arc::new(client_config), HOST.try_into().unwrap()).unwrap();
+        let mut server = ServerConnection::new(server_config).unwrap();
+        while client.is_handshaking() || server.is_handshaking() {
+            let mut wire = Vec::new();
+            while client.wants_write() {
+                client.write_tls(&mut wire).unwrap();
+            }
+            server.read_tls(&mut wire.as_slice()).unwrap();
+            server.process_new_packets().unwrap();
+            wire.clear();
+            while server.wants_write() {
+                server.write_tls(&mut wire).unwrap();
+            }
+            client.read_tls(&mut wire.as_slice()).unwrap();
+            client.process_new_packets().unwrap();
+        }
+
+        Negotiated {
+            version: client.protocol_version().unwrap(),
+            group: client.negotiated_key_exchange_group().unwrap().name(),
+            suite: client.negotiated_cipher_suite().unwrap().suite(),
+            alpn: client.alpn_protocol().map(<[u8]>::to_vec),
+            kind: client.handshake_kind().unwrap(),
+        }
+    }
+
+    fn default_client_handshake(
+        versions: &[&'static rustls::SupportedProtocolVersion],
+    ) -> Negotiated {
+        let provider = aws_lc_rs::default_provider();
+        handshake(versions, provider.kx_groups, provider.cipher_suites)
+    }
+
+    #[test]
+    fn tls13_handshake_negotiates_hybrid_post_quantum_key_exchange() {
+        let negotiated = default_client_handshake(&[&rustls::version::TLS13]);
+        assert_eq!(negotiated.version, rustls::ProtocolVersion::TLSv1_3);
+        assert_eq!(negotiated.group, rustls::NamedGroup::X25519MLKEM768);
+        assert_eq!(
+            negotiated.suite,
+            rustls::CipherSuite::TLS13_AES_256_GCM_SHA384
+        );
+        assert_eq!(negotiated.alpn.as_deref(), Some(&b"http/1.1"[..]));
+        assert_eq!(negotiated.kind, rustls::HandshakeKind::Full);
+    }
+
+    #[test]
+    fn tls12_handshake_negotiates_ecdhe_ecdsa() {
+        let negotiated = default_client_handshake(&[&rustls::version::TLS12]);
+        assert_eq!(negotiated.version, rustls::ProtocolVersion::TLSv1_2);
+        assert_eq!(negotiated.group, rustls::NamedGroup::secp384r1);
+        assert_eq!(
+            negotiated.suite,
+            rustls::CipherSuite::TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        );
+    }
+
+    #[test]
+    fn classical_only_clients_negotiate_each_classical_group() {
+        for (group, expected) in [
+            (kx_group::X25519, rustls::NamedGroup::X25519),
+            (kx_group::SECP256R1, rustls::NamedGroup::secp256r1),
+            (kx_group::SECP384R1, rustls::NamedGroup::secp384r1),
+        ] {
+            for version in [&rustls::version::TLS13, &rustls::version::TLS12] {
+                let suites = aws_lc_rs::default_provider().cipher_suites;
+                let negotiated = handshake(&[version], vec![group], suites);
+                assert_eq!(negotiated.group, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn chacha20_only_clients_negotiate() {
+        for (version, suite) in [
+            (
+                &rustls::version::TLS13,
+                cipher_suite::TLS13_CHACHA20_POLY1305_SHA256,
+            ),
+            (
+                &rustls::version::TLS12,
+                cipher_suite::TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+            ),
+        ] {
+            let groups = vec![kx_group::X25519];
+            let negotiated = handshake(&[version], groups, vec![suite]);
+            assert_eq!(negotiated.suite, suite.suite());
+        }
     }
 }
