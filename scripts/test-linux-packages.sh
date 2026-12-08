@@ -218,6 +218,21 @@ install_test() {
 }
 
 APT_NPM="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq npm"
+
+# SUSE's CDN can serve a repo index and its signature from different updates
+# for a while, and zypper rejects the pair. A later download matches.
+zypper_install() {
+  # shellcheck disable=SC2016 # expanded by the container's shell
+  printf 'delay=60
+until zypper -q --non-interactive install %s; do
+  [ "$delay" -le 480 ] || exit 1
+  echo "zypper install failed, retrying in ${delay}s" >&2
+  zypper -q --non-interactive clean --all
+  sleep "$delay"
+  delay=$((delay * 2))
+done' "$*"
+}
+
 for platform in "${PLATFORMS[@]}"; do
   case "$platform" in
     linux/amd64) arch=x86_64 ;;
@@ -228,8 +243,7 @@ for platform in "${PLATFORMS[@]}"; do
   if expect npm "$npm_package"; then
     npm_install="npm install -g --no-audit --no-fund $npm_package"
     install_test npm "$platform" "$AMAZON_LINUX" "dnf install -y -q nodejs22 nodejs22-npm && $npm_install"
-    install_test npm "$platform" "$SLES" \
-      "zypper -q --non-interactive install nodejs22 npm22 && $npm_install"
+    install_test npm "$platform" "$SLES" "$(zypper_install nodejs22 npm22) && $npm_install"
     install_test npm "$platform" "$DEBIAN" "$APT_NPM && $npm_install"
     install_test npm "$platform" "$UBUNTU" "$APT_NPM && $npm_install"
     install_test npm "$platform" "$ALPINE" "apk add --no-cache -q nodejs npm && $npm_install"
