@@ -78,6 +78,13 @@ impl NpmProject {
         ]
     }
 
+    /// [`Self::install_args`] without lifecycle scripts, which would see real AWS credentials.
+    fn live_install_args<'a>(&'a self, package: &'a str) -> Vec<&'a str> {
+        let mut args = self.install_args(package).to_vec();
+        args.push("--ignore-scripts");
+        args
+    }
+
     fn npx_args<'a>(&'a self, command: &[&'a str]) -> Vec<&'a str> {
         let mut args = vec!["--yes", "--cache", utf8(&self.cache)];
         args.extend_from_slice(command);
@@ -261,7 +268,7 @@ fn decision_api_blocks_the_malicious_canary() {
 
     let output = run_cscf_live(
         "npm",
-        &project.install_args(CANARY_TARBALL),
+        &project.live_install_args(CANARY_TARBALL),
         project.home.path(),
     )
     .expect("spawn cscf");
@@ -278,8 +285,12 @@ fn decision_api_allows_express() {
 
     let project = NpmProject::new("npm-decision-api-allow");
 
-    let output = run_cscf_live("npm", &project.install_args(EXPRESS), project.home.path())
-        .expect("spawn cscf");
+    let output = run_cscf_live(
+        "npm",
+        &project.live_install_args(EXPRESS),
+        project.home.path(),
+    )
+    .expect("spawn cscf");
 
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
