@@ -61,7 +61,8 @@ All four must pass before a commit. When `Cargo.lock` or the targets in
 - Package metadata belongs with its format: `Cargo.toml`, `npm/package.json`,
   `scripts/make-wheel.py`, and `scripts/make-gem.rb`.
 - Do not create releases, tags, or publish packages without explicit user
-  direction.
+  direction. To release a new version, follow
+  [docs/runbook-version-release.sop.md](docs/runbook-version-release.sop.md).
 
 ## Code style
 
