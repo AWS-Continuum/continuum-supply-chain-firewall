@@ -59,6 +59,17 @@ jobs:
             exit 1
           fi
 
+      # publish-github checks this too, but only after every registry has published.
+      - name: Check the GitHub release doesn't exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::error::a GitHub release for $GITHUB_REF_NAME already exists"
+            exit 1
+          fi
+
   publish-pypi:
     needs: [release-version, package, npm, wheel, gem]
     runs-on: ubuntu-latest
@@ -178,3 +189,14 @@ jobs:
           for gem in packages/*.gem; do
             gem push "$gem"
           done
+
+  publish-github:
+    needs: publish-rubygems
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/github-release.yml
+    with:
+      tag: ${{ github.ref_name }}
