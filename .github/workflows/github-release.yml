@@ -1,0 +1,160 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+name: github-release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag, v<version>
+        type: string
+        required: true
+      build-run-id:
+        description: Run of build.yml and package.yml to release. Empty means this run.
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, v<version>
+        type: string
+        required: true
+      build-run-id:
+        description: Run of build.yml and package.yml to release
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  github-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: github-release
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_REPO: ${{ github.repository }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check the tag name
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::tag $TAG isn't v<major>.<minor>.<patch>[-<pre-release>]"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      # Tags made before scripts/package-release.sh existed can still be released.
+      - name: Checkout the release scripts
+        uses: actions/checkout@v7
+        with:
+          path: tools
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Use the release scripts
+        run: |
+          cp tools/scripts/package-common.sh tools/scripts/package-release.sh \
+            tools/scripts/test-release-packages.sh scripts/
+
+      - name: Check the tag names the crate version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG doesn't match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      # Only a successful release.yml run has passed the package tests and the
+      # license check. The tag can move while a release run waits for approvals.
+      - name: Check the build run is for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build-run-id }}
+        run: |
+          build_sha="$GITHUB_SHA"
+          if [ -n "$BUILD_RUN_ID" ]; then
+            run="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" --jq '[.head_sha, .path, .conclusion // ""] | @tsv')"
+            IFS=$'\t' read -r build_sha path conclusion <<<"$run"
+            if [ "$path" != .github/workflows/release.yml ] || [ "$conclusion" != success ]; then
+              echo "::error::run $BUILD_RUN_ID is $path with conclusion '$conclusion', not a successful release.yml run"
+              exit 1
+            fi
+          fi
+          tag_sha="$(git rev-parse HEAD)"
+          if [ "$build_sha" != "$tag_sha" ]; then
+            echo "::error::run $BUILD_RUN_ID built $build_sha, but $TAG is $tag_sha"
+            exit 1
+          fi
+
+      - name: Check the release doesn't exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::a release for $TAG already exists"
+            exit 1
+          fi
+
+      # Without a token, download-artifact reads this run's artifacts.
+      - name: Download executables
+        uses: actions/download-artifact@v8
+        with:
+          pattern: cscf-*
+          path: dist
+          run-id: ${{ inputs.build-run-id || github.run_id }}
+          github-token: ${{ inputs.build-run-id && github.token || '' }}
+
+      - name: Check the executable version
+        run: |
+          actual="$(chmod +x dist/cscf-x86_64-unknown-linux-musl/cscf && dist/cscf-x86_64-unknown-linux-musl/cscf --version)"
+          if [ "$actual" != "cscf ${TAG#v}" ]; then
+            echo "::error::executable reports '$actual', expected 'cscf ${TAG#v}'"
+            exit 1
+          fi
+
+      - name: Package
+        run: scripts/package-release.sh dist release
+
+      - name: Test
+        run: scripts/test-release-packages.sh release
+
+      - name: Attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat >notes.md <<EOF
+          Install \`cscf\` from npm, PyPI, crates.io or RubyGems, or download the archive for your platform below.
+
+          Verify a download with \`sha256sum -c SHA256SUMS --ignore-missing\` and \`gh attestation verify <file> --repo $GH_REPO\`.
+          EOF
+          # A patch to an older release line must not take "Latest" from a newer one.
+          flags=(--latest=true)
+          releases="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName')"
+          newest="$(printf '%s\n' "$releases" "$TAG" | sort -V | tail -n 1)"
+          if [[ "$TAG" == *-* ]]; then
+            flags=(--latest=false --prerelease)
+          elif [ "$newest" != "$TAG" ]; then
+            flags=(--latest=false)
+          fi
+          gh release create "$TAG" release/* --verify-tag "${flags[@]}" \
+            --title "cscf ${TAG#v}" --notes-file notes.md
