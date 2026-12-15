@@ -1,0 +1,69 @@
+# Test branch only -- does setup-cscf replace the 3pverification vendor job's
+# cscf acquisition? Mirrors that job's vendor step, but installs cscf with the
+# action instead of bootstrap-build -> download-artifact -> chmod.
+# Needs the real decision-service creds, which this repo gates to main, so
+# configure-aws-credentials may 403 on a branch. Delete the branch when done.
+name: setup-cscf vendor test
+
+on:
+  push:
+    branches: [test/setup-cscf-install]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  vendor:
+    name: vendor via setup-cscf
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ENDPOINT_URL_CONTINUUM: ${{ secrets.VERIFICATION_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Build the action on the runner (no committed dist), as in the install test.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build setup-cscf on the runner
+        working-directory: .github/actions/setup-cscf
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.VERIFICATION_ROLE_ARN }}
+          aws-region: us-east-1
+          audience: sts.amazon.com
+
+      # A non-production endpoint's cert can chain to a CA the runner doesn't trust.
+      - name: Trust the decision service CA
+        env:
+          VERIFICATION_CA_CERT: ${{ secrets.VERIFICATION_CA_CERT }}
+        run: |
+          if [ -n "$VERIFICATION_CA_CERT" ]; then
+            printf '%s\n' "$VERIFICATION_CA_CERT" >"$RUNNER_TEMP/verification-ca.pem"
+            echo "VERIFICATION_CA_FILE=$RUNNER_TEMP/verification-ca.pem" >>"$GITHUB_ENV"
+          fi
+
+      # The replacement: install cscf with the action (vs bootstrap + download + chmod).
+      - name: Install cscf
+        uses: ./.github/actions/setup-cscf
+        with:
+          version: '1.x'
+
+      # 3pverification's vendor step, but calling the bare cscf on PATH.
+      - name: Vendor crates through cscf
+        run: |
+          export CARGO_HOME="$RUNNER_TEMP/cargo-home"
+          if [ -n "${VERIFICATION_CA_FILE:-}" ]; then
+            export SSL_CERT_FILE="$VERIFICATION_CA_FILE"
+          fi
+          cscf --debug cargo vendor --locked vendored >/dev/null
+          echo "Vendored $(find vendored -mindepth 1 -maxdepth 1 -type d | wc -l) crates through cscf" >>"$GITHUB_STEP_SUMMARY"
