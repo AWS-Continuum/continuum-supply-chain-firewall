@@ -2,7 +2,7 @@
 
 All notable changes to `cscf` are listed here, newest first.
 
-## [1.0.2] - December 14th 2026
+## [1.0.2] - December 15th 2026
 
 ### Features
 
