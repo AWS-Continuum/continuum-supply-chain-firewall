@@ -1,8 +1,9 @@
 # Test branch only -- does setup-cscf replace the 3pverification vendor job's
 # cscf acquisition? Mirrors that job's vendor step, but installs cscf with the
 # action instead of bootstrap-build -> download-artifact -> chmod.
-# Needs the real decision-service creds, which this repo gates to main, so
-# configure-aws-credentials may 403 on a branch. Delete the branch when done.
+# Assumes a role in a personal test account (550475417294) that trusts this
+# repo's GitHub OIDC and can call the Continuum decision service, so the test
+# runs off `main`. Delete the branch and the CloudFormation stack when done.
 name: setup-cscf vendor test
 
 on:
@@ -18,8 +19,6 @@ jobs:
     name: vendor via setup-cscf
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      AWS_ENDPOINT_URL_CONTINUUM: ${{ secrets.VERIFICATION_ENDPOINT }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,19 +37,9 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ secrets.VERIFICATION_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::550475417294:role/cscf-vendor-test-decision-invoke
           aws-region: us-east-1
-          audience: sts.amazon.com
-
-      # A non-production endpoint's cert can chain to a CA the runner doesn't trust.
-      - name: Trust the decision service CA
-        env:
-          VERIFICATION_CA_CERT: ${{ secrets.VERIFICATION_CA_CERT }}
-        run: |
-          if [ -n "$VERIFICATION_CA_CERT" ]; then
-            printf '%s\n' "$VERIFICATION_CA_CERT" >"$RUNNER_TEMP/verification-ca.pem"
-            echo "VERIFICATION_CA_FILE=$RUNNER_TEMP/verification-ca.pem" >>"$GITHUB_ENV"
-          fi
+          audience: sts.amazonaws.com
 
       # The replacement: install cscf with the action (vs bootstrap + download + chmod).
       - name: Install cscf
@@ -62,8 +51,5 @@ jobs:
       - name: Vendor crates through cscf
         run: |
           export CARGO_HOME="$RUNNER_TEMP/cargo-home"
-          if [ -n "${VERIFICATION_CA_FILE:-}" ]; then
-            export SSL_CERT_FILE="$VERIFICATION_CA_FILE"
-          fi
           cscf --debug cargo vendor --locked vendored >/dev/null
           echo "Vendored $(find vendored -mindepth 1 -maxdepth 1 -type d | wc -l) crates through cscf" >>"$GITHUB_STEP_SUMMARY"
