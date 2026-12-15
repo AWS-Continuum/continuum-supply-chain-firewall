@@ -1,0 +1,31 @@
+name: 'Setup cscf'
+description: 'Install the Continuum Supply Chain Firewall (cscf) and add it to PATH'
+author: 'AWS Continuum'
+branding:
+  icon: 'shield'
+  color: 'orange'
+inputs:
+  version:
+    description: 'cscf version to install: "latest", a range like "1.x", or an exact version like "1.0.1".'
+    required: false
+    default: '1.x'
+  fail-closed:
+    description: 'Block packages cscf cannot get a verdict for (exports CSCF_FAIL_CLOSED=1). Recommended true for CI.'
+    required: false
+    default: 'false'
+  endpoint:
+    description: 'Override the Continuum endpoint (exports AWS_ENDPOINT_URL_CONTINUUM). For non-production testing.'
+    required: false
+    default: ''
+  token:
+    description: 'GitHub token used to read releases from the cscf repository (avoids anonymous rate limits).'
+    required: false
+    default: ${{ github.token }}
+outputs:
+  version:
+    description: 'The resolved cscf version that was installed.'
+  path:
+    description: 'The directory containing the installed cscf binary (added to PATH).'
+runs:
+  using: 'node24'
+  main: 'dist/index.js'

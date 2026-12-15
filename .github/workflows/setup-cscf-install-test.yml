@@ -1,0 +1,45 @@
+# Test branch only -- delete the branch when done.
+name: setup-cscf install test
+
+on:
+  push:
+    branches: [test/setup-cscf-install]
+  # workflow_dispatch isn't available until this file is on the default branch,
+  # so on a test branch the push above is what triggers the run.
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-26-intel, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # Build the action on the runner so no dist/ bundle is committed to this branch.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build setup-cscf on the runner
+        working-directory: .github/actions/setup-cscf
+        run: |
+          npm ci
+          npm run build
+
+      # Runs as a consumer would. Local ref now; aws-actions/aws-continuum-supply-chain-firewall@v1 in production.
+      - name: Install cscf
+        id: setup
+        uses: ./.github/actions/setup-cscf
+        with:
+          version: '1.x'
+
+      # Prove cscf is on PATH for a later step.
+      - run: cscf --version
+      - run: echo "resolved ${{ steps.setup.outputs.version }} at ${{ steps.setup.outputs.path }}"
