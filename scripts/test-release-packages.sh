@@ -6,8 +6,8 @@
 #
 # Linux only. Checks the assets scripts/package-release.sh wrote: SHA256SUMS
 # matches every asset, each archive holds exactly the executable and the
-# license files, and this machine's archive gives a cscf that prints the
-# Cargo.toml version.
+# license files, the macOS package is there and in SHA256SUMS, and this
+# machine's archive gives a cscf that prints the Cargo.toml version.
 
 set -uo pipefail
 
@@ -62,6 +62,13 @@ for target in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-
     fail "$(basename "$archive") holds $(list "$archive" | tr '\n' ' ')"
   fi
 done
+
+pkg="continuum-supply-chain-firewall-$VERSION.pkg"
+if [ -f "$RELEASE/$pkg" ] && grep -q "  $pkg\$" "$RELEASE/SHA256SUMS"; then
+  echo "PASS $pkg in SHA256SUMS"
+else
+  fail "$pkg is missing or not in SHA256SUMS"
+fi
 
 case "$(uname -m)" in
   x86_64) host=x86_64-unknown-linux-musl ;;

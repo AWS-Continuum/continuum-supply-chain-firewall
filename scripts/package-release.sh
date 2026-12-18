@@ -6,8 +6,9 @@
 #
 # Linux only (GNU tar). Writes the GitHub Release assets: one archive per Rust
 # target, cscf-<version>-<target>.tar.gz or .zip for Windows, holding the
-# executable and the repo's LICENSE, NOTICE and THIRD-PARTY-LICENSES, and
-# SHA256SUMS over all of them instead of one .sha256 file per asset.
+# executable and the repo's LICENSE, NOTICE and THIRD-PARTY-LICENSES; the macOS
+# installer continuum-supply-chain-firewall-<version>.pkg from the dist dir;
+# and SHA256SUMS over all of them instead of one .sha256 file per asset.
 
 # shellcheck source=scripts/package-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/package-common.sh"
@@ -21,6 +22,7 @@ TARGETS=(
   aarch64-pc-windows-msvc
 )
 LICENSE_FILES=(LICENSE NOTICE THIRD-PARTY-LICENSES)
+MACOS_PACKAGE="$DIST_DIR/$PACKAGE_NAME-$VERSION.pkg"
 
 for target in "${TARGETS[@]}"; do
   if [ -z "$(binary_for "$target")" ]; then
@@ -28,6 +30,10 @@ for target in "${TARGETS[@]}"; do
     exit 1
   fi
 done
+if [ ! -f "$MACOS_PACKAGE" ]; then
+  echo "missing the macOS package $(basename "$MACOS_PACKAGE") in $DIST_DIR" >&2
+  exit 1
+fi
 if [ -n "$(ls -A "$OUT_DIR")" ]; then
   echo "$OUT_DIR is not empty" >&2
   exit 1
@@ -60,5 +66,6 @@ for target in "${TARGETS[@]}"; do
       ;;
   esac
 done
+install -m 644 "$MACOS_PACKAGE" "$OUT_DIR/"
 
 (cd "$OUT_DIR" && sha256sum -- * >SHA256SUMS)

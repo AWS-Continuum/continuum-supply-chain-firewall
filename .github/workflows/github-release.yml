@@ -119,6 +119,14 @@ jobs:
           run-id: ${{ inputs.build-run-id || github.run_id }}
           github-token: ${{ inputs.build-run-id && github.token || '' }}
 
+      - name: Download the macOS package
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-pkg
+          path: dist
+          run-id: ${{ inputs.build-run-id || github.run_id }}
+          github-token: ${{ inputs.build-run-id && github.token || '' }}
+
       - name: Check the executable version
         run: |
           actual="$(chmod +x dist/cscf-x86_64-unknown-linux-musl/cscf && dist/cscf-x86_64-unknown-linux-musl/cscf --version)"
