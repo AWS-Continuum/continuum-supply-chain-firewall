@@ -85,7 +85,7 @@ impl PackageManager for Npm {
 
     fn configured_proxy(&self, _request: &PkgRequest) -> Option<String> {
         // `npx config list` would fetch and run a registry package named `config`.
-        proxy_in_config_list(&tool_output("npm", &["config", "list"])?)
+        unsupported_setting_in_config_list(&tool_output("npm", &["config", "list"])?)
     }
 }
 
@@ -96,29 +96,79 @@ fn scope_name(segment: &str) -> Option<&str> {
         .or_else(|| segment.strip_prefix("%40"))
 }
 
-/// The proxy setting `npm config list` shows in effect, with the file or source that sets it.
+/// One `key = value` line of `npm config list`, with the file or source that sets it.
+struct ListedSetting<'a> {
+    source: &'a str,
+    key: &'a str,
+    value: &'a str,
+}
+
+/// The settings `npm config list` shows in effect.
 ///
 /// The listing comments out a value that a higher-ranked source overrides.
-fn proxy_in_config_list(listing: &str) -> Option<String> {
+fn settings_in_config_list(listing: &str) -> impl Iterator<Item = ListedSetting<'_>> {
     let mut source = "";
-    for line in listing.lines() {
+    listing.lines().filter_map(move |line| {
         if let Some(header) = line.strip_prefix("; \"") {
             source = header
                 .split_once("\" config from ")
                 .map_or("", |(_, from)| from);
-            continue;
+            return None;
         }
-        let Some((key, value)) = line.split_once(" = ") else {
-            continue;
-        };
-        if matches!(key, "https-proxy" | "proxy") && !matches!(value, "null" | "false" | "\"\"") {
-            return Some(match source {
-                "environment" => format!("{key} from an npm_config_ environment variable"),
-                file => format!("{key} in {file}"),
-            });
+        if line.starts_with(';') {
+            return None;
         }
+        let (key, value) = line.split_once(" = ")?;
+        Some(ListedSetting { source, key, value })
+    })
+}
+
+/// `name` with the file or source that sets it, as `npm config list` names that source.
+fn with_source(name: &str, source: &str) -> String {
+    match source {
+        "environment" => format!("{name} from an npm_config_ environment variable"),
+        file => format!("{name} in {file}"),
     }
-    None
+}
+
+/// The first setting cscf doesn't support that `npm config list` shows, with its source.
+fn unsupported_setting_in_config_list(listing: &str) -> Option<String> {
+    proxy_in_config_list(listing).or_else(|| noproxy_with_strict_ssl_set(listing))
+}
+
+/// The proxy setting `npm config list` shows in effect, with the file or source that sets it.
+fn proxy_in_config_list(listing: &str) -> Option<String> {
+    settings_in_config_list(listing)
+        .find(|setting| {
+            matches!(setting.key, "https-proxy" | "proxy")
+                && !matches!(setting.value, "null" | "false" | "\"\"")
+        })
+        .map(|setting| with_source(setting.key, setting.source))
+}
+
+/// The `noproxy` hosts and `strict-ssl` setting that `npm config list` shows, with their sources.
+///
+/// npm fetches a `noproxy` host directly instead of through cscf, and turning `strict-ssl` off
+/// lets that fetch past the `cafile` cscf sets. npm treats `strict-ssl` values such as `0`, `no`
+/// and an empty value as off, and lists the empty one as `true`, so any listed value counts.
+fn noproxy_with_strict_ssl_set(listing: &str) -> Option<String> {
+    let noproxy = settings_in_config_list(listing)
+        .find(|setting| setting.key == "noproxy" && names_a_host(setting.value))?;
+    let strict_ssl =
+        settings_in_config_list(listing).find(|setting| setting.key == "strict-ssl")?;
+    Some(format!(
+        "{}, with {}",
+        with_source("noproxy", noproxy.source),
+        with_source("strict-ssl", strict_ssl.source)
+    ))
+}
+
+/// Whether a listed `noproxy` value, such as `["a.example,npmjs.org"]`, names at least one host.
+fn names_a_host(noproxy: &str) -> bool {
+    noproxy != "null"
+        && noproxy
+            .split(['[', ']', '"', ','])
+            .any(|host| !host.trim().is_empty())
 }
 
 /// Build npm's child-only configuration for an interception strategy.
@@ -290,6 +340,147 @@ https-proxy = "http://env.example:8080"
 proxy = null
 "#;
         assert_eq!(proxy_in_config_list(listing), None);
+    }
+
+    /// `npm config list` from npm 10.9.9 with `noproxy` and `strict-ssl=false` in the user npmrc.
+    const LISTING_WITH_NOPROXY_IN_A_FILE: &str = r#"; "user" config from /home/dev/.npmrc
+
+noproxy = ["registry.npmjs.org"]
+strict-ssl = false
+
+; "env" config from environment
+
+cache = "/home/dev/.npm-cache"
+
+; node bin location = /usr/local/bin/node
+; node version = v22.23.3
+; npm local prefix = /home/dev/project
+; npm version = 10.9.9
+; cwd = /home/dev/project
+; HOME = /home/dev
+; Run `npm config ls -l` to show all defaults.
+"#;
+
+    /// `npm config list` from npm 10.9.9 with `npm_config_noproxy` and `npm_config_strict_ssl`
+    /// overriding the user npmrc.
+    const LISTING_WITH_NOPROXY_FROM_THE_ENVIRONMENT: &str = r#"; "user" config from /home/dev/.npmrc
+
+; noproxy = [""] ; overridden by env
+; strict-ssl = true ; overridden by env
+
+; "env" config from environment
+
+cache = "/home/dev/.npm-cache"
+noproxy = ["npmjs.org"]
+strict-ssl = false
+
+; node bin location = /usr/local/bin/node
+; npm version = 10.9.9
+; Run `npm config ls -l` to show all defaults.
+"#;
+
+    #[test]
+    fn noproxy_with_strict_ssl_set_names_both_files() {
+        assert_eq!(
+            noproxy_with_strict_ssl_set(LISTING_WITH_NOPROXY_IN_A_FILE).as_deref(),
+            Some("noproxy in /home/dev/.npmrc, with strict-ssl in /home/dev/.npmrc")
+        );
+    }
+
+    #[test]
+    fn noproxy_with_strict_ssl_set_from_the_environment_names_the_variable_prefix() {
+        assert_eq!(
+            noproxy_with_strict_ssl_set(LISTING_WITH_NOPROXY_FROM_THE_ENVIRONMENT).as_deref(),
+            Some(
+                "noproxy from an npm_config_ environment variable, \
+                 with strict-ssl from an npm_config_ environment variable"
+            )
+        );
+    }
+
+    #[test]
+    fn noproxy_and_strict_ssl_set_from_different_sources_name_each_source() {
+        let listing = r#"; "user" config from /home/dev/.npmrc
+
+strict-ssl = false
+
+; "project" config from /home/dev/project/.npmrc
+
+noproxy = ["a.example","npmjs.org"]
+"#;
+        assert_eq!(
+            noproxy_with_strict_ssl_set(listing).as_deref(),
+            Some("noproxy in /home/dev/project/.npmrc, with strict-ssl in /home/dev/.npmrc")
+        );
+    }
+
+    #[test]
+    fn noproxy_or_strict_ssl_set_alone_is_not_reported() {
+        let noproxy_alone =
+            "; \"user\" config from /home/dev/.npmrc\n\nnoproxy = [\"npmjs.org\"]\n";
+        let strict_ssl_set_alone =
+            "; \"user\" config from /home/dev/.npmrc\n\nstrict-ssl = false\n";
+        assert_eq!(noproxy_with_strict_ssl_set(noproxy_alone), None);
+        assert_eq!(noproxy_with_strict_ssl_set(strict_ssl_set_alone), None);
+    }
+
+    #[test]
+    fn any_listed_strict_ssl_with_noproxy_is_reported() {
+        // npm 10.9.9 lists `strict-ssl=0` and `strict-ssl=no` as strings and an empty
+        // `strict-ssl=` as `true`, and each of them turns certificate checks off.
+        for strict_ssl in ["false", r#""0""#, r#""no""#, "true"] {
+            let listing = format!(
+                "; \"user\" config from /home/dev/.npmrc\n\nnoproxy = [\"npmjs.org\"]\nstrict-ssl = {strict_ssl}\n"
+            );
+            assert_eq!(
+                noproxy_with_strict_ssl_set(&listing).as_deref(),
+                Some("noproxy in /home/dev/.npmrc, with strict-ssl in /home/dev/.npmrc"),
+                "{strict_ssl}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_empty_noproxy_with_strict_ssl_set_is_not_reported() {
+        for noproxy in [r#"[""]"#, "[]", r#""""#, "null", r#"[" , "]"#] {
+            let listing = format!(
+                "; \"user\" config from /home/dev/.npmrc\n\nnoproxy = {noproxy}\nstrict-ssl = false\n"
+            );
+            assert_eq!(noproxy_with_strict_ssl_set(&listing), None, "{noproxy}");
+        }
+    }
+
+    #[test]
+    fn overridden_noproxy_and_strict_ssl_are_not_in_effect() {
+        let listing = r#"; "user" config from /home/dev/.npmrc
+
+; noproxy = ["npmjs.org"] ; overridden by env
+; strict-ssl = false ; overridden by env
+
+; "env" config from environment
+
+noproxy = [""]
+strict-ssl = true
+"#;
+        assert_eq!(noproxy_with_strict_ssl_set(listing), None);
+    }
+
+    #[test]
+    fn a_proxy_is_reported_before_noproxy_with_strict_ssl_set() {
+        let listing = r#"; "user" config from /home/dev/.npmrc
+
+noproxy = ["npmjs.org"]
+proxy = "http://corp.example:3128"
+strict-ssl = false
+"#;
+        assert_eq!(
+            unsupported_setting_in_config_list(listing).as_deref(),
+            Some("proxy in /home/dev/.npmrc")
+        );
+        assert_eq!(
+            unsupported_setting_in_config_list(LISTING_WITH_NOPROXY_IN_A_FILE).as_deref(),
+            Some("noproxy in /home/dev/.npmrc, with strict-ssl in /home/dev/.npmrc")
+        );
     }
 
     #[test]
