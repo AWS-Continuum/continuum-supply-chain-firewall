@@ -53,7 +53,8 @@ impl UnknownAction {
 pub struct VerdictPolicy<P: VerdictProvider> {
     provider: P,
     on_unknown: UnknownAction,
-    /// How to treat an authentication failure (`VerdictError::Unauthenticated`).
+    /// How to treat an authentication failure (`VerdictError::Unauthenticated`) or a
+    /// missing AWS Region (`VerdictError::NoRegion`).
     ///
     /// Kept separate from [`on_unknown`](Self::on_unknown): an auth failure is a
     /// systemic misconfiguration (missing/expired credentials, rejected
@@ -124,7 +125,7 @@ impl<P: VerdictProvider> VerdictPolicy<P> {
             Ok(Verdict::Deny { reason }) => Decision::Block { reason },
             Ok(Verdict::Allow) => Decision::Allow,
             Ok(Verdict::AuditDeny { reason }) => Decision::AllowAudited { reason },
-            Err(error @ VerdictError::Unauthenticated(_)) => {
+            Err(error @ (VerdictError::Unauthenticated(_) | VerdictError::NoRegion)) => {
                 self.act(self.on_unauthenticated, &error.to_string())
             }
             Err(error) => self.act(self.on_unknown, &error.to_string()),
@@ -300,6 +301,18 @@ mod tests {
                 "no verdict available (verdict service could not authenticate the request: \
                  expired token)"
             ),
+            other => panic!("expected a block, got {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_missing_region_blocks_even_when_unknowns_fail_open() {
+        let policy = VerdictPolicy::new(
+            StubProvider::new(Err(VerdictError::NoRegion)),
+            UnknownAction::FailOpen,
+        );
+        match policy.decide(&purl()).await {
+            Decision::Block { reason } => assert!(reason.contains("AWS_REGION"), "{reason}"),
             other => panic!("expected a block, got {other:?}"),
         }
     }

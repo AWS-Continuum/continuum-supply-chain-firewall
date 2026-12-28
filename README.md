@@ -54,6 +54,7 @@ cscf cargo build
 | --- | --- |
 | A [supported package manager](#supported-package-managers-and-platforms) | `cscf` runs your package manager. It does not replace it. |
 | AWS credentials that can call the decision service | Each package check is a signed AWS request made with your identity. See [Configure AWS access](#configure-aws-access). |
+| An AWS Region | Each package check is signed for your Region. See [Configure AWS access](#configure-aws-access). |
 
 ## Install
 
@@ -95,6 +96,9 @@ To create this policy and attach it to a user or role, see
 [Define custom IAM permissions with customer managed policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_create.html)
 in the IAM User Guide.
 
+`cscf` also needs an AWS Region. Set `AWS_REGION`, or `region` in your AWS
+config file.
+
 ## Usage
 
 Put `cscf` before a package-manager command. Arguments after the manager pass
@@ -126,11 +130,14 @@ package must not install, such as in CI.
 CSCF_FAIL_CLOSED=1 cscf npm install express
 ```
 
-Two cases don't depend on `CSCF_FAIL_CLOSED`:
+Three cases don't depend on `CSCF_FAIL_CLOSED`:
 
 - Authentication failures always block. If your AWS credentials are missing,
   expired, or rejected, `cscf` blocks every package and returns with exit code
   `1`.
+- A missing AWS Region always blocks. If no Region is configured, `cscf` blocks
+  every package and returns with exit code `1`. A command that downloads no
+  package, such as `npm --version` or `npm test`, still runs.
 - A download that `cscf` doesn't recognize as a package passes through without
   a verdict. When it looks like a package archive, `cscf` returns with exit
   code `3`. This is best effort: some downloads, such as GitHub dependencies,
@@ -173,7 +180,8 @@ install.
 
 A policy may have blocked a package. An authentication error usually means your
 AWS credentials are missing, expired, or lack decision-service access. Configure
-or refresh your AWS credentials, then run the command again.
+or refresh your AWS credentials, then run the command again. If `cscf` says no
+Region is configured, set `AWS_REGION`, or `region` in your AWS config file.
 
 If `cscf` says it doesn't support a proxy set in the package manager's own
 configuration, remove that setting and set `HTTPS_PROXY` instead. See

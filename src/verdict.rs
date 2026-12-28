@@ -70,6 +70,8 @@ pub enum VerdictError {
     /// The request could not be turned into a verdict (transport error,
     /// unexpected service error, or a response that did not parse).
     Unverifiable(String),
+    /// No AWS Region is configured, so no lookup can be signed.
+    NoRegion,
 }
 
 impl std::fmt::Display for VerdictError {
@@ -84,6 +86,11 @@ impl std::fmt::Display for VerdictError {
             VerdictError::Unverifiable(why) => {
                 write!(f, "could not obtain a verdict: {why}")
             }
+            VerdictError::NoRegion => write!(
+                f,
+                "cscf signs each package check for your AWS Region, and none is configured. \
+                 Set AWS_REGION, or region in your AWS config file."
+            ),
         }
     }
 }
