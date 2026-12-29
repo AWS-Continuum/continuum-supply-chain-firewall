@@ -34,29 +34,6 @@ pub struct DecisionClient {
     client: aws_sdk_continuum::Client,
 }
 
-/// Fails when the AWS configuration names no Region, which every lookup is signed for.
-pub fn require_region() -> Result<(), String> {
-    let sdk_config = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|error| format!("could not start async runtime: {error}"))?
-        .block_on(aws_config::load_defaults(
-            aws_config::BehaviorVersion::latest(),
-        ));
-    required_region(&sdk_config)
-}
-
-fn required_region(sdk_config: &aws_types::SdkConfig) -> Result<(), String> {
-    match sdk_config.region() {
-        Some(_) => Ok(()),
-        None => Err(
-            "cscf signs each package check for your AWS Region, and none is configured. \
-             Set AWS_REGION, or region in your AWS config file."
-                .to_string(),
-        ),
-    }
-}
-
 impl DecisionClient {
     /// Builds a client from the AWS configuration.
     pub async fn new() -> DecisionClient {
@@ -103,6 +80,9 @@ impl ClassifyRetry for RetryOnTooManyRequests {
 
 impl VerdictProvider for DecisionClient {
     async fn verdict(&self, purl: &Purl) -> Result<Verdict, VerdictError> {
+        if self.client.config().region().is_none() {
+            return Err(VerdictError::NoRegion);
+        }
         let response = self
             .client
             .create_package_decision()
@@ -547,22 +527,8 @@ mod tests {
             .endpoint_url(format!("http://cscf.invalid:{}", server.port()))
             .build();
         let result = lookup_with(&DecisionClient::with_config(&sdk_config));
-        assert!(
-            matches!(result, Err(VerdictError::Unverifiable(_))),
-            "{result:?}"
-        );
+        assert!(matches!(result, Err(VerdictError::NoRegion)), "{result:?}");
+        assert!(result.unwrap_err().to_string().contains("AWS_REGION"));
         assert_eq!(create.calls(), 0);
-    }
-
-    #[test]
-    fn a_missing_region_stops_the_run() {
-        let error = required_region(&aws_types::SdkConfig::builder().build())
-            .expect_err("no Region is configured");
-        assert!(error.contains("AWS_REGION"), "{error}");
-
-        let configured = aws_types::SdkConfig::builder()
-            .region(aws_types::region::Region::new("us-west-2"))
-            .build();
-        assert_eq!(required_region(&configured), Ok(()));
     }
 }

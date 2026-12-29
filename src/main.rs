@@ -6,7 +6,6 @@
 use std::process::ExitCode;
 
 use continuum_supply_chain_firewall::cli::{self, Invocation, PkgRequest};
-use continuum_supply_chain_firewall::decision;
 use continuum_supply_chain_firewall::logging;
 use continuum_supply_chain_firewall::pm::{self, PackageManager, PreparedLaunch};
 use continuum_supply_chain_firewall::runner;
@@ -46,11 +45,6 @@ fn run(request: PkgRequest) -> ExitCode {
         );
         return ExitCode::from(2);
     };
-
-    if let Err(error) = decision::require_region() {
-        error!("{error}");
-        return ExitCode::FAILURE;
-    }
 
     if let Some(setting) = manager.configured_proxy(&request) {
         error!(
